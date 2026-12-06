@@ -30,6 +30,10 @@ RFC 07, the specification of the `shdccp/2` biochain stream that Owl-Academy gro
 - [`Visualization_Repository/Lattice_Architecture/72-node_Tri_stream_animation.html`](Visualization_Repository/Lattice_Architecture/72-node_Tri_stream_animation.html)
 - [`Simulations/Hyper-Sim/Decoder/`](Simulations/Hyper-Sim/Decoder/)
 
+## LLM system prompts
+
+[`prompts/`](prompts/) holds five Markdown system prompts that teach a language model the guide's SHD-CCP model, from the core bootloader to a single master bundle. Module 08 of the guide lists that folder live through the GitHub API and falls back to the site's own copy. See [`prompts/README.md`](prompts/README.md) for how to use and add them.
+
 ## Site setup
 
 See [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) for the sign-in gate and Firebase configuration. The gate is a display preference, not access control: every page in this repository is public.
@@ -54,10 +58,16 @@ Serve the checked-in site directly; no build is needed to view it:
 python3 -m http.server 8000
 ```
 
+Each guide module has an id, so a link such as
+`https://biochainai.github.io/SHD-CCP/#mod-ttp` opens the guide at that module
+and enters guest browsing when nobody is signed in. The ids are `mod-pipeline`,
+`mod-ascii`, `mod-cube`, `mod-torus`, `mod-alu`, `mod-cymatic`, `mod-ttp`,
+`mod-faq` and `mod-prompts`.
+
 The guide's JavaScript is in `assets/explainer.js`, its scoped styles are in
 `assets/explainer.css`, and guest-session behavior is in `assets/site-session.js`.
 The embedded visualizer also works as the standalone `genesis/` page, with source
-assets in `genesis/assets/`. Tailwind CSS, Three.js, and OrbitControls are served
+assets in `genesis/assets/`. Tailwind CSS, Three.js, OrbitControls and KaTeX are served
 from checked-in local assets. After changing utility classes or manual sources,
 rebuild them:
 
@@ -69,8 +79,27 @@ npm run build
 Commit the generated `assets/tailwind.css` and `assets/vendor/` files alongside
 source changes. The existing GitHub Pages workflow publishes those files directly.
 Three.js remains pinned to the site's existing r128 release, with its license in
-`assets/vendor/three.LICENSE`. Optional Google Fonts and Font Awesome icons still
-use their existing external hosts; Firebase also requires network access.
+`assets/vendor/three.LICENSE`. `scripts/copy-vendor.cjs` copies both Three.js and
+KaTeX (pinned in `package.json`, with its fonts and license) into `assets/vendor/`.
+Optional Google Fonts and Font Awesome icons still use their existing external
+hosts; Firebase also requires network access.
+
+The guide writes formulas as LaTeX between `$…$` (inline) or `$$…$$` (display),
+both in `index.html` and in strings that `assets/explainer.js` inserts later. Insert
+such strings with `setMathText(id, text)`, or call `typesetMath(element)` after
+setting `innerHTML`, so KaTeX renders them. If KaTeX cannot load, the same calls
+show a plain Unicode version instead of raw LaTeX. Inside JavaScript strings,
+double each backslash (`'$\\Delta T$'`).
+
+Check the links in `index.html` and the Markdown files in `prompts/` with:
+
+```sh
+python3 scripts/check_links.py
+```
+
+It reports a link as broken only when the target answers 404 or the local file
+or `#id` is missing; hosts it cannot reach are listed as unverified. Pass
+`--offline` to check only local paths and anchors.
 
 Run browser regression checks with:
 
@@ -83,7 +112,8 @@ npm test
 The tests automatically use `/usr/bin/chromium` when present; alternatively set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or install Playwright's browser as above.
 They cover the public preview, guest entry without Firebase, account states, guide
-interactions, manual navigation, prompt loading, responsive layout, and rendering fallback. Firebase
+interactions, KaTeX rendering and its fallback, module links, the ecosystem links,
+manual navigation, prompt loading, responsive layout, and rendering fallback. Firebase
 responses are mocked in tests; live Google sign-in and Firestore authorization
 must be verified separately using [the Firebase setup guide](docs/FIREBASE_SETUP.md).
 

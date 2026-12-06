@@ -10,6 +10,8 @@
     const preview = document.getElementById('genesis-preview');
     const storageKey = 'shd-ccp-guest';
     let guest = false;
+    let signedIn = false;
+    let checkingAccount = false;
     let authReady = false;
     let previewIntersecting = true;
 
@@ -37,6 +39,8 @@
     }
 
     function signedOut() {
+        signedIn = false;
+        checkingAccount = false;
         avatar.classList.add('hidden');
         avatar.removeAttribute('src');
         status.textContent = guest ? 'Guest browsing' : 'Signed Out';
@@ -45,21 +49,43 @@
         revealContent(guest);
     }
 
-    function enterGuest() {
+    function enterGuest(scrollTarget = content) {
         guest = true;
         rememberGuest(true);
         signedOut();
         window.dispatchEvent(new Event('shd-guest-enter'));
-        content.scrollIntoView({ block: 'start' });
+        scrollTarget.scrollIntoView({ block: 'start' });
+    }
+
+    // A link such as /SHD-CCP/#mod-ttp opens the guide at that module. Nobody signed in: enter
+    // guest browsing. A signed-in or still-checking account is left alone.
+    function openHashTarget() {
+        let id = '';
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+        const target = id && document.getElementById(id);
+        if (!target || !content.contains(target)) return;
+        if (!content.classList.contains('hidden')) {
+            target.scrollIntoView({ block: 'start' });
+        } else if (!signedIn && !checkingAccount) {
+            enterGuest(target);
+            // The guide renders after this script on first load, which moves the target down.
+            if (document.readyState !== 'complete') {
+                window.addEventListener('load', () => target.scrollIntoView({ block: 'start' }), { once: true });
+            }
+        }
     }
 
     function beginAccountCheck() {
+        checkingAccount = true;
+        signedIn = false;
         guest = false;
         rememberGuest(false);
         revealContent(false);
     }
 
     function showAccount(user, verified) {
+        signedIn = true;
+        checkingAccount = false;
         guest = false;
         rememberGuest(false);
         status.textContent = user.displayName || user.email || 'Signed in';
@@ -82,7 +108,7 @@
         authReady() { authReady = true; },
     };
 
-    document.getElementById('guest-auth-button').addEventListener('click', enterGuest);
+    document.getElementById('guest-auth-button').addEventListener('click', () => enterGuest());
     exitButton.addEventListener('click', () => {
         guest = false;
         rememberGuest(false);
@@ -104,4 +130,6 @@
     document.addEventListener('visibilitychange', updatePreview);
     try { guest = sessionStorage.getItem(storageKey) === '1'; } catch (_) {}
     signedOut();
+    window.addEventListener('hashchange', openHashTarget);
+    openHashTarget();
 })();

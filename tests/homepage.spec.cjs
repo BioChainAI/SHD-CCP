@@ -1,4 +1,37 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PROMPTS_DIR = path.join(__dirname, '..', 'prompts');
+const PROMPTS_API = 'https://api.github.com/repos/BioChainAI/SHD-CCP/contents/prompts';
+const promptFiles = () => fs.readdirSync(PROMPTS_DIR).filter(name => name.endsWith('.md') && name !== 'README.md').sort();
+
+// Text nodes in the guide that still show a $ delimiter (code, inputs and rendered math excluded).
+async function rawMathText(page) {
+  return page.evaluate(() => {
+    const root = document.getElementById('interactive-explainer');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const raw = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest('pre, code, textarea, option, script, .katex')) continue;
+      if (node.nodeValue.includes('$')) raw.push(node.nodeValue.trim());
+    }
+    return raw;
+  });
+}
+
+// Visits every control that rewrites text containing formulas.
+async function exerciseDynamicMath(page) {
+  for (let stage = 0; stage < 7; stage++) await page.getByRole('button', { name: 'Next Stage' }).click();
+  for (const pair of ['cat_car', 'gold_silver', 'cat_dog']) await page.locator('#pair-btn-' + pair).click();
+  for (const mode of ['ttp_mode_a', 'ttp_mode_b', 'cymatic', 'toroidal']) await page.locator('#fpga-btn-' + mode).click();
+  await page.locator('#bit-grid-container button').first().click();
+  await page.locator('#alu-select-b').selectOption('car');
+  await page.locator('#cym-b-slider').fill('80');
+  const faqButtons = page.locator('#faq-accordion-container button');
+  for (let i = 1; i < await faqButtons.count(); i++) await faqButtons.nth(i).click();
+}
 
 // Test doubles exercise the existing client gate without Google credentials or
 // production Firestore writes. These tests do not validate live Firebase setup.
@@ -6,6 +39,8 @@ async function mockFirebase(page, accountStatus = 'allowed') {
   await page.addInitScript(status => { window.__accountStatus = status; }, accountStatus);
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.route('https://cdnjs.cloudflare.com/**', route => route.abort());
+  // Keeps tests off the live GitHub API; the prompt module then uses the site's prompts/index.json.
+  await page.route('https://api.github.com/**', route => route.abort());
   await page.route('https://www.gstatic.com/firebasejs/**', route => {
     const path = new URL(route.request().url()).pathname;
     let body = 'export const initializeApp = config => config;';
@@ -149,7 +184,8 @@ test('authorized guide supports pipeline, register, models, calculators, and ref
   await page.locator('#faq-accordion-container button').first().click();
   await expect(page.locator('#faq-body-0')).toBeHidden();
   await page.locator('[aria-controls="prompt-module-body"]').click();
-  await page.locator('#builtin-prompt-select').selectOption('02_pseudo_fpga_form_modes.md');
+  await expect(page.locator('#prompt-select option')).toHaveCount(5);
+  await page.locator('#prompt-select').selectOption({ label: '02_pseudo_fpga_form_modes.md' });
   await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(/Pseudo-FPGA/);
   await page.locator('#digital-seed-briefing summary').click();
   await expect(page.getByRole('heading', { name: 'The Master Seed Concept' })).toBeVisible();
@@ -174,39 +210,151 @@ test('unverified account stays gated and banned account redirects', async ({ pag
   await expect(page).toHaveURL(/access-denied\.html$/);
 });
 
-test('the folder scanner starts empty and makes no request without a URL', async ({ page }) => {
+test('prompt module starts minimized and lists prompts/ through the GitHub API', async ({ page }) => {
   await mockFirebase(page);
-  let githubRequests = 0;
-  await page.route('https://api.github.com/**', route => { githubRequests++; return route.abort(); });
+  const apiRequests = [];
+  const files = [...promptFiles(), 'README.md'];
+  const raw = name => `https://raw.githubusercontent.com/BioChainAI/SHD-CCP/main/prompts/${name}`;
+  await page.route(PROMPTS_API, route => {
+    apiRequests.push(route.request().url());
+    return route.fulfill({ json: [
+      ...files.map(name => ({ name, type: 'file', download_url: raw(name), html_url: `https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/${name}` })),
+      { name: 'drafts', type: 'dir', download_url: null },
+    ] });
+  });
+  await page.route('https://raw.githubusercontent.com/BioChainAI/SHD-CCP/main/prompts/*', route => route.fulfill({
+    contentType: 'text/plain; charset=utf-8',
+    body: fs.readFileSync(path.join(PROMPTS_DIR, path.basename(new URL(route.request().url()).pathname)), 'utf8'),
+  }));
   await signIn(page);
+  await expect(page.locator('#prompt-module-body')).toBeHidden();
+  await expect(page.locator('#github-folder-url')).toHaveValue(PROMPTS_API);
+  expect(apiRequests).toEqual([]);
   await page.locator('[aria-controls="prompt-module-body"]').click();
-  await expect(page.locator('#github-folder-url')).toHaveValue('');
-  await page.locator('#builtin-prompt-select').selectOption('02_pseudo_fpga_form_modes.md');
-  await page.getByRole('button', { name: 'Scan', exact: true }).click();
-  await expect(page.locator('#github-scan-status')).toContainText('Enter a folder URL to scan');
-  await expect(page.locator('#builtin-prompt-select option')).toHaveCount(5);
-  await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(/\S/);
-  expect(githubRequests).toBe(0);
+  await expect(page.locator('[aria-controls="prompt-module-body"]')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#prompt-select option')).toHaveText(promptFiles());
+  await expect(page.locator('#github-scan-status')).toContainText('Found 5 prompts at api.github.com');
+  await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(fs.readFileSync(path.join(PROMPTS_DIR, promptFiles()[0]), 'utf8'));
+  await expect(page.locator('#view-prompt-github')).toHaveAttribute('href', `https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/${promptFiles()[0]}`);
+  await page.locator('#prompt-select').selectOption({ label: '05_master_shd_ccp_protocol_bundle.md' });
+  await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(/Master Protocol Bundle/);
+  await expect(page.locator('#active-prompt-filename')).toHaveText('05_master_shd_ccp_protocol_bundle.md');
+  await expect(page.locator('#view-prompt-github')).toHaveAttribute('href', /prompts\/05_master_shd_ccp_protocol_bundle\.md$/);
+  await expect(page.getByRole('button', { name: /Copy Raw Prompt/ })).toBeVisible();
+  expect(apiRequests).toHaveLength(1);
 });
 
-test('remote Markdown selection loads text and a failed scan restores built-ins', async ({ page }) => {
+test('an unavailable GitHub API falls back to the site copy of prompts/', async ({ page }) => {
   await mockFirebase(page);
+  await page.route(PROMPTS_API, route => route.fulfill({ status: 403, json: { message: 'API rate limit exceeded' } }));
   await page.route('**/prompt-manifest.json', route => route.fulfill({
     json: [{ name: 'example.md', download_url: '/example.md' }],
   }));
   await page.route('**/example.md', route => route.fulfill({
     contentType: 'text/plain', body: '# Example prompt\nUnicode: Θ — inert <script>text</script>',
   }));
-  await page.route('**/missing-manifest.json', route => route.fulfill({ status: 403, body: 'Forbidden' }));
+  await page.route('**/missing-manifest.json', route => route.fulfill({ status: 404, body: 'Not found' }));
   await signIn(page);
   await page.locator('[aria-controls="prompt-module-body"]').click();
+  await expect(page.locator('#github-scan-status')).toContainText("HTTP 403). Showing this site's copy of prompts/ (5 files)");
+  await expect(page.locator('#prompt-select option')).toHaveText(promptFiles());
+  await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(/SHD-CCP Core Bootloader/);
+  await expect(page.locator('#view-prompt-github')).toHaveAttribute('href', `https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/${promptFiles()[0]}`);
   await page.locator('#github-folder-url').fill('/prompt-manifest.json');
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
-  await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(/Unicode: Θ/);
+  await expect(page.locator('#prompt-markdown-viewer')).toHaveValue(/Unicode: Θ — inert <script>/);
   await page.locator('#github-folder-url').fill('/missing-manifest.json');
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
-  await expect(page.locator('#builtin-prompt-select option')).toHaveCount(5);
-  await expect(page.locator('#github-scan-status')).toContainText('Using the five bundled prompts');
+  await expect(page.locator('#github-scan-status')).toContainText("HTTP 404). Showing this site's copy");
+  await expect(page.locator('#prompt-select option')).toHaveCount(5);
+});
+
+test('prompts/index.json lists exactly the Markdown prompts in prompts/', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(PROMPTS_DIR, 'index.json'), 'utf8'));
+  expect(manifest.map(entry => entry.name)).toEqual(promptFiles());
+  for (const entry of manifest) {
+    expect(entry.download_url).toBe(entry.name);
+    expect(entry.html_url).toBe(`https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/${entry.name}`);
+  }
+});
+
+test('KaTeX typesets static and dynamic formulas with no raw dollar signs', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await mockFirebase(page);
+  await signIn(page);
+  expect(await page.locator('#interactive-explainer .katex').count()).toBeGreaterThan(50);
+  await expect(page.locator('#mod-ascii h3 annotation', { hasText: '\\mathbb{Z}_4^3' })).toHaveCount(1);
+  await expect(page.locator('#mod-cube h3 annotation', { hasText: '\\mathbb{Z}_4^3' })).toHaveCount(1);
+  await expect(page.locator('#mod-torus annotation', { hasText: 'T^2 = S^1 \\times S^1' })).toHaveCount(1);
+  await expect(page.locator('#mod-alu h2 annotation')).toHaveText('O(1)');
+  expect(await rawMathText(page)).toEqual([]);
+  await exerciseDynamicMath(page);
+  await expect(page.locator('#cym-delta-t annotation')).toHaveText(/\\Delta T = \d+/);
+  await page.getByRole('button', { name: /STEP 03/ }).click();
+  await expect(page.locator('#pipe-stage-desc annotation').first()).toHaveText('4 \\times 4 \\times 4 = 64');
+  expect(await rawMathText(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('without KaTeX the formulas fall back to readable Unicode', async ({ page }) => {
+  await mockFirebase(page);
+  await page.route('**/assets/vendor/katex/*.js', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await signIn(page);
+  await expect(page.locator('#interactive-explainer .katex')).toHaveCount(0);
+  await expect(page.locator('#mod-ascii')).toContainText('64-Bit Cubic Register (ℤ₄³ Topological Invariants)');
+  await expect(page.locator('#mod-cube')).toContainText('3D 4 × 4 × 4 Voxel Lattice (ℤ₄³)');
+  await expect(page.locator('#mod-torus')).toContainText('X(Θ,Φ) = (R + r cos Φ) cos Θ');
+  await exerciseDynamicMath(page);
+  await expect(page.locator('#cym-delta-t')).toContainText(/ΔT = \d+/);
+  expect(await rawMathText(page)).toEqual([]);
+});
+
+test('a module link opens the guide as a guest at that module', async ({ page }) => {
+  await mockFirebase(page);
+  await page.goto('/#mod-ttp');
+  await expect(page.locator('#user-status')).toHaveText('Guest browsing');
+  await expect(page.locator('#mod-ttp')).toBeInViewport();
+  await page.locator('#exit-guest-button').click();
+  await expect(page.locator('#main-content')).toBeHidden();
+  await page.locator('header a[href="#interactive-explainer"]').click();
+  await expect(page.locator('#interactive-explainer')).toBeVisible();
+});
+
+test('ecosystem bar, footer and module sources link to the BioChainAI repositories', async ({ page }) => {
+  await mockFirebase(page);
+  await page.goto('/');
+  await expect(page.locator('#ecosystem-bar a')).toHaveCount(9);
+  await expect(page.locator('#ecosystem-bar a').first()).toHaveAttribute('href', 'https://github.com/BioChainAI/SHD-CCP');
+  await expect(page.locator('#site-footer')).toBeVisible();
+  await page.locator('#guest-auth-button').click();
+  await expect(page.locator('#interactive-explainer aside.module-sources:visible')).toHaveCount(8);
+  await page.locator('[aria-controls="prompt-module-body"]').click();
+  await expect(page.locator('#interactive-explainer aside.module-sources:visible')).toHaveCount(9);
+  for (const id of ['mod-pipeline', 'mod-ascii', 'mod-cube', 'mod-torus', 'mod-alu', 'mod-cymatic', 'mod-ttp', 'mod-faq', 'mod-prompts']) {
+    await expect(page.locator(`#${id} aside.module-sources a`).first()).toBeVisible();
+  }
+  await expect(page.locator('#mod-torus .launch-link')).toHaveAttribute('href', 'genesis/');
+  const external = await page.locator('#ecosystem-bar a, #site-footer a, .module-sources a, .launch-link')
+    .evaluateAll(links => links.map(link => link.getAttribute('href')).filter(href => /^https?:/.test(href)));
+  expect(external.length).toBeGreaterThan(30);
+  for (const href of external) expect(href).toMatch(/^https:\/\/(github\.com\/BioChainAI\/|biochainai\.github\.io\/)/);
+});
+
+test('3D canvases fill their containers on desktop and mobile, with auto-rotate off', async ({ page }) => {
+  await mockFirebase(page);
+  await signIn(page);
+  await expect(page.locator('#cube-autorotate-btn')).toContainText('Auto-Rotate: OFF');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const id of ['cube-canvas-container', 'torus-canvas-container']) {
+      await expect.poll(async () => page.locator(`#${id}`).evaluate(container => {
+        const canvas = container.querySelector('canvas');
+        return canvas.clientWidth === container.clientWidth && canvas.clientHeight === container.clientHeight
+          && canvas.width > 0 && canvas.height > 0;
+      })).toBe(true);
+    }
+  }
 });
 
 test('mobile layout, reduced motion, and no-Three fallback remain usable', async ({ page }) => {

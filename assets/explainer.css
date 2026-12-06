@@ -86,3 +86,91 @@
         scroll-behavior: auto;
     }
 }
+
+/* KaTeX: keep inline formulas close to the surrounding text size, including in mono labels. */
+#interactive-explainer .katex {
+    font-size: 1.08em;
+    line-height: 1.2;
+}
+
+#interactive-explainer .font-mono .katex {
+    font-size: 1em;
+}
+
+#interactive-explainer .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Per-module "Sources & specs" rows and full-screen launch links */
+#interactive-explainer .module-sources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(51, 65, 85, 0.7);
+    font-size: 0.75rem;
+}
+
+#interactive-explainer .module-sources-label {
+    margin-right: 0.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+#interactive-explainer .module-sources a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: rgba(8, 47, 73, 0.35);
+    color: #7dd3fc;
+    transition: border-color 0.15s, color 0.15s;
+}
+
+#interactive-explainer .module-sources a:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #e0f2fe;
+}
+
+#interactive-explainer :is(.module-sources a, .launch-link)[target="_blank"]::after {
+    content: "↗";
+    content: "↗" / "";
+    font-size: 0.85em;
+    opacity: 0.75;
+}
+
+#interactive-explainer .module-sources code {
+    color: inherit;
+}
+
+#interactive-explainer .module-sources-note {
+    flex-basis: 100%;
+    margin: 0.25rem 0 0;
+    color: #94a3b8;
+    line-height: 1.55;
+}
+
+#interactive-explainer .launch-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(192, 132, 252, 0.5);
+    background: rgba(168, 85, 247, 0.18);
+    color: #e9d5ff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    transition: background-color 0.15s;
+}
+
+#interactive-explainer .launch-link:hover {
+    background: rgba(168, 85, 247, 0.3);
+}

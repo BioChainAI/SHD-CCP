@@ -1,0 +1,27 @@
+[
+  {
+    "name": "01_shd_ccp_core_bootloader.md",
+    "download_url": "01_shd_ccp_core_bootloader.md",
+    "html_url": "https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/01_shd_ccp_core_bootloader.md"
+  },
+  {
+    "name": "02_pseudo_fpga_form_modes.md",
+    "download_url": "02_pseudo_fpga_form_modes.md",
+    "html_url": "https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/02_pseudo_fpga_form_modes.md"
+  },
+  {
+    "name": "03_toroidal_markov_pump.md",
+    "download_url": "03_toroidal_markov_pump.md",
+    "html_url": "https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/03_toroidal_markov_pump.md"
+  },
+  {
+    "name": "04_cymatic_cascade_tqf.md",
+    "download_url": "04_cymatic_cascade_tqf.md",
+    "html_url": "https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/04_cymatic_cascade_tqf.md"
+  },
+  {
+    "name": "05_master_shd_ccp_protocol_bundle.md",
+    "download_url": "05_master_shd_ccp_protocol_bundle.md",
+    "html_url": "https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/05_master_shd_ccp_protocol_bundle.md"
+  }
+]

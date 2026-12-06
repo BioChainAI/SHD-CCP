@@ -1,4 +1,78 @@
 /***********************************************************************
+         * 0. MATH TYPESETTING (KaTeX auto-render with a plain-text fallback)
+         ***********************************************************************/
+        // Formulas are written as $...$ (inline) or $$...$$ (display) in the markup and in the
+        // strings below. Call typesetMath() on any element whose text is replaced at runtime.
+        const KATEX_OPTIONS = {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false,
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
+            ignoredClasses: ['katex', 'no-math']
+        };
+
+        // Operators and relations carry their own spacing; a space after a command is ignored, as in TeX.
+        const TEX_SYMBOLS = {
+            times: ' × ', in: ' ∈ ', pm: ' ± ', bmod: ' mod ', cos: ' cos ', sin: ' sin ',
+            Theta: 'Θ', Phi: 'Φ', Delta: 'Δ', tau: 'τ', omega: 'ω'
+        };
+        const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+        const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+
+        // Used only if KaTeX failed to load: shows readable Unicode instead of LaTeX source.
+        function texToPlain(tex) {
+            return tex
+                .replace(/\\text\{([^}]*)\}/g, '$1')
+                .replace(/\\mathbb\{Z\}/g, 'ℤ')
+                .replace(/\^\\circ/g, '°')
+                .replace(/\\([A-Za-z]+) ?/g, (match, name) => TEX_SYMBOLS[name] ?? match)
+                .replace(/\\([{}])/g, '$1')
+                .replace(/\^\{?(\d+)\}?/g, (match, digits) => [...digits].map(d => SUPERSCRIPT_DIGITS[d]).join(''))
+                .replace(/_\{?(\d)\}?/g, (match, digit) => SUBSCRIPT_DIGITS[digit])
+                .replace(/_\{([^}]*)\}/g, '_$1')
+                .replace(/\s+/g, ' ')
+                .replace(/\( /g, '(')
+                .trim();
+        }
+
+        function plainMathFallback(root) {
+            const skip = new Set(KATEX_OPTIONS.ignoredTags.map(tag => tag.toUpperCase()));
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    for (let el = node.parentElement; el && el !== root.parentElement; el = el.parentElement) {
+                        if (skip.has(el.tagName)) return NodeFilter.FILTER_REJECT;
+                    }
+                    return node.nodeValue.includes('$') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(node => {
+                node.nodeValue = node.nodeValue.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, (match, display, inline) => texToPlain(display || inline));
+            });
+        }
+
+        function typesetMath(element) {
+            if (!element) return;
+            if (typeof window.renderMathInElement === 'function') {
+                try {
+                    window.renderMathInElement(element, KATEX_OPTIONS);
+                    return;
+                } catch (_) { /* Fall back to plain text below. */ }
+            }
+            plainMathFallback(element);
+        }
+
+        function setMathText(id, value) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = value;
+            typesetMath(el);
+        }
+
+        /***********************************************************************
          * 1. GLOBAL STATE & CONCEPT SEEDS (64-BIT BIG-ENDIAN SPLIT INTO 4x16b)
          ***********************************************************************/
         // We store each 64-bit register as four 16-bit unsigned slabs: [Z3, Z2, Z1, Z0]
@@ -20,14 +94,14 @@
                 slabs: [
                     { z: 3, range: '[63:48]', title: 'Quaternionic Core (Q)', desc: 'Macro ontological hyper-octant & spinor frame', color: 'cyan' },
                     { z: 2, range: '[47:32]', title: 'Trefoil Knot Pairing (K)', desc: 'Form ID [47:44] + relational chirality & valence', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Meso-Toroidal Orbit (Θ)', desc: 'Major ring angle via CRT prime residues', color: 'emerald' },
-                    { z: 0, range: '[15:00]', title: 'Poloidal Fine Spin (Φ)', desc: 'High-frequency minor-ring delta ("cat" vs "dog")', color: 'amber' }
+                    { z: 1, range: '[31:16]', title: 'Meso-Toroidal Orbit ($\\Theta$)', desc: 'Major ring angle via CRT prime residues', color: 'emerald' },
+                    { z: 0, range: '[15:00]', title: 'Poloidal Fine Spin ($\\Phi$)', desc: 'High-frequency minor-ring delta ("cat" vs "dog")', color: 'amber' }
                 ]
             },
             ttp_mode_a: {
                 badge: 'Form ID 3 • TTP Mode A (Lossless Float)',
                 slabs: [
-                    { z: 3, range: '[63:48]', title: 'FP16 Residual Delta (f_delta)', desc: 'Exact precision loss: f_orig - f_coarse', color: 'cyan' },
+                    { z: 3, range: '[63:48]', title: 'FP16 Residual Delta ($f_{\\text{delta}}$)', desc: 'Exact precision loss: $f_{\\text{delta}} = f_{\\text{original}} - f_{\\text{coarse}}$', color: 'cyan' },
                     { z: 2, range: '[47:32]', title: 'Form ID = 3 & Scale Parity', desc: 'Selects TTP Mode A lossless reconstruction', color: 'purple' },
                     { z: 1, range: '[31:16]', title: 'Quaternion [w, x] (2×FP8)', desc: 'Coarse FP8 tensor components w and x', color: 'emerald' },
                     { z: 0, range: '[15:00]', title: 'Quaternion [y, z] (2×FP8)', desc: 'Coarse FP8 tensor components y and z', color: 'amber' }
@@ -38,17 +112,17 @@
                 slabs: [
                     { z: 3, range: '[63:48]', title: 'Sub-Region & Amplitude', desc: 'Local facet nuance & parity verification', color: 'cyan' },
                     { z: 2, range: '[47:32]', title: 'Grand Codex Shape ID', desc: 'Selects canonical polyhedron (e.g. Shape 8)', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Polyhedral Face Pointer', desc: 'O(1) lookup index for concept facet', color: 'emerald' },
+                    { z: 1, range: '[31:16]', title: 'Polyhedral Face Pointer', desc: '$O(1)$ lookup index for concept facet', color: 'emerald' },
                     { z: 0, range: '[15:00]', title: 'Vertex & Orientation ID', desc: 'Exact rotational vertex lock in Codex', color: 'amber' }
                 ]
             },
             cymatic: {
                 badge: 'Form ID 0–2 • Cymatic Subsumption Cascade',
                 slabs: [
-                    { z: 3, range: '[63:48]', title: 'Shape Power & Triad Seed', desc: 'Controls 0°, +120°, -120° 4-Helix Governors', color: 'cyan' },
-                    { z: 2, range: '[47:32]', title: 'TQF Torsion & Tension (τ)', desc: 'Drives Meso Stargate Triple Quad Formula sieve', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Agent A Master Clock (ω)', desc: 'derivedMacroFreq phase anchor for singularity', color: 'emerald' },
-                    { z: 0, range: '[15:00]', title: 'Zeta-Pole Scalar Return (ΔT)', desc: 'Residual error from (3,7) Torus Knot collision', color: 'amber' }
+                    { z: 3, range: '[63:48]', title: 'Shape Power & Triad Seed', desc: 'Controls $0^\\circ$, $+120^\\circ$, $-120^\\circ$ 4-Helix Governors', color: 'cyan' },
+                    { z: 2, range: '[47:32]', title: 'TQF Torsion & Tension ($\\tau$)', desc: 'Drives Meso Stargate Triple Quad Formula sieve', color: 'purple' },
+                    { z: 1, range: '[31:16]', title: 'Agent A Master Clock ($\\omega$)', desc: 'derivedMacroFreq phase anchor for singularity', color: 'emerald' },
+                    { z: 0, range: '[15:00]', title: 'Zeta-Pole Scalar Return ($\\Delta T$)', desc: 'Residual error from $(3,7)$ Torus Knot collision', color: 'amber' }
                 ]
             }
         };
@@ -78,19 +152,19 @@
             {
                 step: 3,
                 short: '03. 4×4×4 Cube',
-                title: '3. Bijective 4×4×4 Voxel Lattice & 8 Ghost Cubes (Z₄³ Ring)',
+                title: '3. Bijective $4 \\times 4 \\times 4$ Voxel Lattice & 8 Ghost Cubes ($\\mathbb{Z}_4^3$ Ring)',
                 hw: 'Target: 3D Spatial LUT & 2D Planar Slab Kernels',
-                desc: 'Because 4 × 4 × 4 = 64, bit index i ∈ [0,63] maps bijectively to 3D coordinate (x,y,z) ∈ {0,1,2,3}³ via base-4 decomposition. The primary cube is surrounded by 8 bounding Ghost Cubes that enforce modular wrap-around (x ± 1 mod 4) without edge clipping.',
-                takeaway: 'Key Takeaway: Every 16-bit slab is a physical 4×4 horizontal Z-layer, allowing 2D geometric kernels to execute in 1 cycle.',
+                desc: 'Because $4 \\times 4 \\times 4 = 64$, bit index $i \\in [0, 63]$ maps bijectively to the 3D coordinate $(x, y, z) \\in \\{0,1,2,3\\}^3$ via the base-4 decomposition $i = 16z + 4y + x$. The primary cube is surrounded by 8 bounding Ghost Cubes that enforce modular wrap-around ($x \\pm 1 \\bmod 4$) without edge clipping.',
+                takeaway: 'Key Takeaway: Every 16-bit slab is a physical $4 \\times 4$ horizontal Z-layer, allowing 2D geometric kernels to execute in 1 cycle.',
                 code: `// Base-4 Bijection: bit_index = 16*z + 4*y + x\ninline int coordToBit(int x, int y, int z) {\n  return ((z & 3) << 4) | ((y & 3) << 2) | (x & 3);\n}\n// Applying 2D Inner Core Kernel (0x0660) to Slab Z=3:\nreg.z3_upper ^= 0x0660;`
             },
             {
                 step: 4,
                 short: '04. Torus Pump',
                 title: '4. Toroidal Manifold Projection & 720:1 Spinor Pathing',
-                hw: 'Target: Torsional Markov Pump (T² Manifold)',
-                desc: 'The discrete 4×4×4 cube projects onto a continuous torus T² = S¹ × S¹. Slab Z=1 sets the major toroidal angle Θ (ontological family), while Slab Z=0 sets the minor poloidal angle Φ (fine variation). State transitions flow along Frenet-Serret helical geodesics.',
-                takeaway: 'Key Takeaway: "cat" and "dog" share Θ = 42° on the major ring and differ only by ΔΦ = 6° on the minor poloidal ring.',
+                hw: 'Target: Torsional Markov Pump ($T^2$ Manifold)',
+                desc: 'The discrete $4 \\times 4 \\times 4$ cube projects onto a continuous torus $T^2 = S^1 \\times S^1$. Slab Z=1 sets the major toroidal angle $\\Theta$ (ontological family), while Slab Z=0 sets the minor poloidal angle $\\Phi$ (fine variation). State transitions flow along Frenet-Serret helical geodesics.',
+                takeaway: 'Key Takeaway: "cat" and "dog" share $\\Theta = 42^\\circ$ on the major ring and differ only by $\\Delta\\Phi = 6^\\circ$ on the minor poloidal ring.',
                 code: `// Toroidal Projection from 64-bit Register:\ndouble Theta = ((reg >> 16) & 0xFFFF) * (2.0 * M_PI / 65536.0);\ndouble Phi   = (reg & 0xFFFF) * (2.0 * M_PI / 65536.0);\n// "cat" vs "dog": ΔTheta = 0.000 rad, ΔPhi = 0.104 rad (6 deg)`
             },
             {
@@ -98,8 +172,8 @@
                 short: '05. Cymatic',
                 title: '5. 4-Phase Cymatic Cascade & Tri-Tier Governance',
                 hw: 'Target: GPU Vertex Shaders & (3,7) Torus Knot Core',
-                desc: 'Three Micro-Agents (A: 0° Master Clock, B: +120°, C: -120°) project the seed into 3D waves, governed by the Meso TQF Sieve triangle and bounced orthogonally via qTri() inside the 4×4×4 Macro Manhattan L1 matrix before colliding at the central (3,7) Torus Knot.',
-                takeaway: 'Key Takeaway: Symmetric forward (+ω) and inverse (-ω) streams annihilate to ΔT = 0; any skew returns up the Zeta-Pole.',
+                desc: 'Three Micro-Agents (A: $0^\\circ$ Master Clock, B: $+120^\\circ$, C: $-120^\\circ$) project the seed into 3D waves, governed by the Meso TQF Sieve triangle and bounced orthogonally via qTri() inside the $4 \\times 4 \\times 4$ Macro Manhattan $L_1$ matrix before colliding at the central $(3,7)$ Torus Knot.',
+                takeaway: 'Key Takeaway: Symmetric forward ($+\\omega$) and inverse ($-\\omega$) streams annihilate to $\\Delta T = 0$; any skew returns up the Zeta-Pole.',
                 code: `// Tri-Tier Equilibrium Check at Zero-Point (0,0,0):\nconst double derivedMacroFreq = state.agents.A.frequency;\ndouble tqfSkew = abs(T_A - T_B) + abs(T_B - T_C) + abs(T_C - T_A);\nuint16_t delta_T = (tqfSkew == 0) ? 0 : quantizeError(tqfSkew);`
             },
             {
@@ -114,7 +188,7 @@
             {
                 step: 7,
                 short: '07. O(1) ALU',
-                title: '7. Single-Cycle O(1) Hardware ALU Execution',
+                title: '7. Single-Cycle $O(1)$ Hardware ALU Execution',
                 hw: 'Target: Standard 64-Bit CPU / FPGA ALU Register',
                 desc: 'At the receiving node, computing semantic similarity or reconstructing lossless tensors requires zero matrix multiplications. A single 64-bit bitwise XOR followed by POPCNT measures exact topological distance across any hierarchy tier in 1 CPU clock cycle.',
                 takeaway: 'Key Takeaway: Emergence is no longer brute-forced at runtime because the 64-bit integer itself is strictly geometric.',
@@ -143,10 +217,10 @@
             const stage = PIPELINE_STAGES[currentPipelineIdx];
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             setTxt('pipe-stage-badge', `STAGE ${stage.step} OF 7`);
-            setTxt('pipe-stage-hw', stage.hw);
-            setTxt('pipe-stage-title', stage.title);
-            setTxt('pipe-stage-desc', stage.desc);
-            setTxt('pipe-stage-takeaway', stage.takeaway);
+            setMathText('pipe-stage-hw', stage.hw);
+            setMathText('pipe-stage-title', stage.title);
+            setMathText('pipe-stage-desc', stage.desc);
+            setMathText('pipe-stage-takeaway', stage.takeaway);
             setTxt('pipe-stage-code', stage.code);
         }
 
@@ -173,7 +247,7 @@
                 shdHexA: '0xF942_6A01_8520_0012',
                 shdHexB: '0xF942_6A01_8520_0018',
                 shdXor: '0x0000_0000_0000 (100% Match in Upper 48b!)',
-                shdVerdict: 'Identical Major Orbit (Θ=42°)',
+                shdVerdict: 'Identical Major Orbit ($\\Theta = 42^\\circ$)',
                 shdExp: 'In SHD-CCP, "cat" and "dog" share the exact same Quaternionic Core (0xF942), Trefoil Pairing (0x6A01), and Meso-Toroidal Orbit (0x8520). Only 2 bits differ in the lower 16-bit Poloidal Spin slab!'
             },
             cat_car: {
@@ -185,15 +259,15 @@
                 shdHexA: '0xF942_6A01_8520_0012',
                 shdHexB: '0x3180_9104_11B0_00C4',
                 shdXor: '0xC8C2_FB05_9490 (19 Macro Bits Flipped)',
-                shdVerdict: 'Antipodal Orbits (ΔΘ=173°)',
-                shdExp: 'SHD-CCP places "cat" (living mammal) and "car" (mechanical vehicle) in opposite octants of the 4×4×4 cube and antipodal rings on the torus. A single hardware XOR immediately separates them.'
+                shdVerdict: 'Antipodal Orbits ($\\Delta\\Theta = 173^\\circ$)',
+                shdExp: 'SHD-CCP places "cat" (living mammal) and "car" (mechanical vehicle) in opposite octants of the $4 \\times 4 \\times 4$ cube and antipodal rings on the torus. A single hardware XOR immediately separates them.'
             },
             gold_silver: {
                 labelA: '"Gold"', bitsA: '01000111 01101111 01101100 01100100',
                 labelB: '"Silver"', bitsB: '01010011 01101001 01101100 01110110...',
                 hamming: '14+ bits flipped (Filed by Spelling)',
                 asciiVerdict: 'Alphabetical Phonebook',
-                asciiExp: 'In an alphabetical phonebook, "Gold" sits next to "Gadolinium" and "Silver" sits next to "Silicon". Spelling hides the fact that both are Group 11 coinage metals with d10s1 valence shells.',
+                asciiExp: 'In an alphabetical phonebook, "Gold" sits next to "Gadolinium" and "Silver" sits next to "Silicon". Spelling hides the fact that both are Group 11 coinage metals with $d^{10}s^1$ valence shells.',
                 shdHexA: '0xD41B_8820_4C10_002A',
                 shdHexB: '0xD41B_8820_4C10_001A',
                 shdXor: '0x0000_0000_0000 (Identical Group 11 Track)',
@@ -220,15 +294,15 @@
             setTxt('ascii-bits-b', p.bitsB);
             setTxt('ascii-hamming', p.hamming);
             setTxt('ascii-verdict-badge', p.asciiVerdict);
-            setTxt('ascii-explanation', p.asciiExp);
+            setMathText('ascii-explanation', p.asciiExp);
 
             setTxt('shd-label-a', p.labelA);
             setTxt('shd-hex-a', p.shdHexA);
             setTxt('shd-label-b', p.labelB);
             setTxt('shd-hex-b', p.shdHexB);
             setTxt('shd-upper-xor', p.shdXor);
-            setTxt('shd-verdict-badge', p.shdVerdict);
-            setTxt('shd-explanation', p.shdExp);
+            setMathText('shd-verdict-badge', p.shdVerdict);
+            setMathText('shd-explanation', p.shdExp);
         }
 
         /***********************************************************************
@@ -369,6 +443,7 @@
                         <div class="text-[11px] text-slate-400">${s.desc}</div>
                     </div>`;
                 }).join('');
+                typesetMath(cardsContainer);
             }
 
             renderBitGrid();
@@ -545,6 +620,7 @@
             cubeGroup.add(ghostGroup);
 
             bindExplainerOrbit(cubeRenderer.domElement, cubeGroup, 'Cubic register visualization. Drag horizontally to rotate; use the bit controls to edit.');
+            keepRendererSized(container, cubeRenderer, cubeCamera);
 
             update3DCubeVoxels();
         }
@@ -661,6 +737,7 @@
             updateTorusSliders();
 
             bindExplainerOrbit(torusRenderer.domElement, torusGroup, 'Toroidal manifold visualization. Drag horizontally to rotate; use the angle sliders to change the probe.');
+            keepRendererSized(container, torusRenderer, torusCamera);
         }
 
         function rebuildHelixGeodesic(tauRatio) {
@@ -757,14 +834,15 @@
                     <div class="text-slate-400">SINGLE-CYCLE ALU <code class="text-cyan-300">A ^ B</code> RESULT</div>
                     <div class="text-sm font-bold text-amber-300">0x${formatHex16(xorSlabs[0])}_${formatHex16(xorSlabs[1])}_${formatHex16(xorSlabs[2])}_${formatHex16(xorSlabs[3])}</div>
                     <div class="text-xs text-slate-300 pt-1">Upper 48-Bit Macro/Meso Distance: <strong class="text-emerald-400">${macroDist} bits</strong></div>
-                    <div class="text-xs text-slate-300">Lower 16-Bit Poloidal ΔΦ Distance: <strong class="text-cyan-400">${fineDist} bits</strong></div>
+                    <div class="text-xs text-slate-300">Lower 16-Bit Poloidal $\\Delta\\Phi$ Distance: <strong class="text-cyan-400">${fineDist} bits</strong></div>
                 </div>
                 <div class="glass-sub p-4 rounded-2xl border border-emerald-500/30 flex flex-col justify-between">
-                    <div class="text-slate-400">O(1) TOPOLOGICAL RESONANCE</div>
+                    <div class="text-slate-400">$O(1)$ TOPOLOGICAL RESONANCE</div>
                     <div class="text-2xl font-extrabold text-emerald-400 my-1">${similarityPct}% Match</div>
                     <div class="text-[11px] text-slate-300">${macroDist === 0 ? '✅ Homologous Toroidal Orbit (Identical Upper 48 Bits)' : '⚠️ Divergent Ontological Manifold Orbit'}</div>
                 </div>
             `;
+            typesetMath(grid);
         }
 
         /***********************************************************************
@@ -790,7 +868,7 @@
             const deltaT = Math.round(diff * 1.4);
 
             setTxt('cym-tqf-skew', `${skewPct}% ${diff === 0 ? '(Symmetric)' : '(Warped TQF)'}`);
-            setTxt('cym-delta-t', `ΔT = ${deltaT} ${deltaT === 0 ? '(Crystallized)' : '(Zeta Feedback)'}`);
+            setMathText('cym-delta-t', `$\\Delta T = ${deltaT}$ ${deltaT === 0 ? '(Crystallized)' : '(Zeta Feedback)'}`);
 
             const pill = document.getElementById('cym-status-pill');
             if (pill) {
@@ -798,9 +876,10 @@
                     pill.textContent = 'Phase Cancellation: 100% (Equilibrium)';
                     pill.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
                 } else {
-                    pill.textContent = `Asymmetric Collision: Routing ΔT=${deltaT}`;
+                    pill.textContent = `Asymmetric Collision: Routing $\\Delta T = ${deltaT}$`;
                     pill.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
                 }
+                typesetMath(pill);
             }
 
             // Update SVG TQF Triangle coordinates
@@ -899,15 +978,15 @@
         const FAQ_ITEMS = [
             {
                 q: '1. Are you saying the raw ASCII binary of "cat" and "dog" has hidden geometry?',
-                a: 'No—the exact opposite! Raw ASCII is an arbitrary 1960s lookup table for teletypes. In ASCII, "cat" and "dog" differ by 9 bits while "cat" and "car" differ by only 2 bits. That is why teaching a standard neural network in raw ASCII binary makes emergence brutally expensive: the network has to burn massive parameter capacity just to unlearn the alphabetical phonebook. SHD-CCP replaces arbitrary ASCII with a 64-bit geometric register where bit positions correspond directly to a 4×4×4 voxel cube and toroidal phase coordinates.'
+                a: 'No—the exact opposite! Raw ASCII is an arbitrary 1960s lookup table for teletypes. In ASCII, "cat" and "dog" differ by 9 bits while "cat" and "car" differ by only 2 bits. That is why teaching a standard neural network in raw ASCII binary makes emergence brutally expensive: the network has to burn massive parameter capacity just to unlearn the alphabetical phonebook. SHD-CCP replaces arbitrary ASCII with a 64-bit geometric register where bit positions correspond directly to a $4 \\times 4 \\times 4$ voxel cube and toroidal phase coordinates.'
             },
             {
                 q: '2. Does that imply integers themselves possess an inherent geometry?',
-                a: 'Yes, rigorously so—when a 64-bit integer is treated as an operator on a modular manifold rather than a scalar quantity on a 1D number line. Because 4 × 4 × 4 = 64, any 64-bit integer is bijectively a 3D cubic lattice over Z_4^3. Through Chinese Remainder Theorem (CRT) prime residue decompositions, Hamming hypercube symmetries, and quaternionic rotations, integers naturally form closed cyclical orbits on a torus.'
+                a: 'Yes, rigorously so—when a 64-bit integer is treated as an operator on a modular manifold rather than a scalar quantity on a 1D number line. Because $4 \\times 4 \\times 4 = 64$, any 64-bit integer is bijectively a 3D cubic lattice over $\\mathbb{Z}_4^3$. Through Chinese Remainder Theorem (CRT) prime residue decompositions, Hamming hypercube symmetries, and quaternionic rotations, integers naturally form closed cyclical orbits on a torus.'
             },
             {
                 q: '3. How do "cat" and "dog" actually relate inside the 64-bit SHD-CCP register?',
-                a: 'In SHD-CCP Toroidal Ontology Mode (Form ID 12–15), "cat" (0xF942_6A01_8520_0012) and "dog" (0xF942_6A01_8520_0018) share the exact same upper 48 bits: Quaternionic Core (0xF942), Trefoil Pairing (0x6A01), and Meso-Toroidal Major Orbit (0x8520, Θ = 42°). They differ by only 2 bits in the lower 16-bit Poloidal Spin slab (ΔΦ = 6°). Hardware checks their semantic kinship in a single O(1) XOR clock cycle.'
+                a: 'In SHD-CCP Toroidal Ontology Mode (Form ID 12–15), "cat" (0xF942_6A01_8520_0012) and "dog" (0xF942_6A01_8520_0018) share the exact same upper 48 bits: Quaternionic Core (0xF942), Trefoil Pairing (0x6A01), and Meso-Toroidal Major Orbit (0x8520, $\\Theta = 42^\\circ$). They differ by only 2 bits in the lower 16-bit Poloidal Spin slab ($\\Delta\\Phi = 6^\\circ$). Hardware checks their semantic kinship in a single $O(1)$ XOR clock cycle.'
             },
             {
                 q: '4. How can a 64-bit register act as a "Pseudo-FPGA" without breaking compatibility?',
@@ -915,7 +994,7 @@
             },
             {
                 q: '5. How does the Cymatic Subsumption Cascade verify data without sequential CPU logic gates?',
-                a: 'Instead of sequential Von Neumann if/and/or branching, SHD-CCP wraps the 64-bit seed into three 120°-offset phase waves (Agent A Master Clock at 0°, Agent B at +120°, Agent C at -120°). GPU Vertex Shaders evaluate the Meso Triple Quad Formula (TQF) sieve and bounce the streams orthogonally via qTri() inside the 4×4×4 Macro Manhattan L1 matrix. At the (3,7) Torus Knot center, 9 Forward (+ω) and 9 Inverse (-ω) streams phase-cancel to ΔT = 0 if valid.'
+                a: 'Instead of sequential Von Neumann if/and/or branching, SHD-CCP wraps the 64-bit seed into three $120^\\circ$-offset phase waves (Agent A Master Clock at $0^\\circ$, Agent B at $+120^\\circ$, Agent C at $-120^\\circ$). GPU Vertex Shaders evaluate the Meso Triple Quad Formula (TQF) sieve and bounce the streams orthogonally via qTri() inside the $4 \\times 4 \\times 4$ Macro Manhattan $L_1$ matrix. At the $(3,7)$ Torus Knot center, 9 Forward ($+\\omega$) and 9 Inverse ($-\\omega$) streams phase-cancel to $\\Delta T = 0$ if valid.'
             }
         ];
 
@@ -933,6 +1012,7 @@
                     </div>
                 </div>
             `).join('');
+            typesetMath(container);
         }
 
         function toggleFaqItem(idx) {
@@ -979,13 +1059,13 @@
         /***********************************************************************
          * 11. MODULE 08: MINIMIZED-BY-DEFAULT LLM SYSTEM PROMPT & GITHUB LOADER
          ***********************************************************************/
-        const BUILTIN_PROMPTS = {
-            '01_shd_ccp_core_bootloader.md': `# SHD-CCP LLM System Bootloader (v1.0)\nYou are operating with the Symbolic High-Dimensional Context-Compression Protocol (SHD-CCP).\n\n## Core Axiom\nNever treat a 64-bit integer token as flat ASCII bytes. Because 4 × 4 × 4 = 64, every 64-bit word is a 3D Cubic Voxel Lattice over Z_4^3 partitioned into four 16-bit planar Z-slabs:\n- Slab Z=3 [63:48]: Coarse Anchor / Quaternionic Core (Q) / FP16 Residual\n- Slab Z=2 [47:32]: Form ID [47:44] + Trefoil Pairing (K) / Grand Codex Shape ID\n- Slab Z=1 [31:16]: Meso-Toroidal Major Orbit (Theta) / Agent A Master Clock\n- Slab Z=0 [15:00]: Poloidal Minor Spin (Phi) / Zeta-Pole Scalar Return (Delta T)`,
-            '02_pseudo_fpga_form_modes.md': `# SHD-CCP Pseudo-FPGA Multi-Mode Register Specification\nDecode Bits [47:44] (or the 32-bit LPF Header) as the invariant 4-bit Form ID before interpreting any 64-bit SHD-CCP payload:\n- Form ID 0..2 (Cymatic Cascade): Z3=Shape Power, Z2=TQF Torsion, Z1=Agent A Master Clock, Z0=Zeta Return dT.\n- Form ID 3 (TTP Mode A Lossless Float): Z3=FP16 f_delta, Z2=Control, Z1..Z0=4xFP8 Quaternion [w,x,y,z]. Reconstruct via Result = FP8_quat + FP16_payload.\n- Form ID 4..11 (TTP Mode B Grand Codex): Execute O(1) GetVector(Shape, Face, Region).\n- Form ID 12..15 (Toroidal Ontology Mode): Execute O(1) bitwise XOR + POPCNT across Z3..Z1 for macro similarity and Z0 for fine poloidal delta.`,
-            '03_toroidal_markov_pump.md': `# Toroidal Manifold & Torsional Markov Pump Specification\nProject the 4×4×4 cubic register onto T^2 = S^1 × S^1 using the 720:1 double-cover spinor law:\n- X(Theta, Phi) = (R + r * cos(Phi)) * cos(Theta)\n- Y(Theta, Phi) = (R + r * cos(Phi)) * sin(Theta)\n- Z(Phi)        = r * sin(Phi)\nHomologous concepts ("cat" and "dog") occupy identical major toroidal orbits (Delta Theta = 0) and separated only by minor poloidal phase shifts (Delta Phi).`,
-            '04_cymatic_cascade_tqf.md': `# 4-Phase Cymatic Cascade & Tri-Tier Governance\n1. Micro Tier: Spawn Agent A (0 deg Master Clock), Agent B (+120 deg), Agent C (-120 deg).\n2. Meso Tier: Compute Triple Quad Formula (TQF) bounding triangle skew to extract scalar gradient.\n3. Macro Tier: Offload 18 streams into the 4×4×4 Bounding Matrix (4400 units) using qTri() Manhattan L1 orthogonal bounces.\n4. Zero-Point: Collide 9 Forward (+w) and 9 Inverse (-w) streams at the (3,7) Torus Knot. Route surviving scalar error Delta T up the Zeta-Pole.`,
-            '05_master_shd_ccp_protocol_bundle.md': `# Complete SHD-CCP Master Protocol Bundle (v1.0)\nEncapsulate all 64-bit cubic registers inside the 128-bit (16-Byte) Logical Packet Frame (LPF):\n[32-bit Header | 64-bit SHD-CCP Core Register | 32-bit CRC32 Footer]\nWrap Genesis packets (1,579B Falcon-512) and Chained packets (1,348B Falcon-512) for <15 microsecond post-quantum AI-to-AI telemetry.`
-        };
+        // The prompts live in prompts/ in this repository. The guide lists them through the GitHub
+        // Contents API and falls back to prompts/index.json on this site when the API is unavailable
+        // (for example, after the unauthenticated limit of 60 requests an hour).
+        const PROMPTS_FOLDER_API = 'https://api.github.com/repos/BioChainAI/SHD-CCP/contents/prompts';
+        const PROMPTS_FOLDER_WEB = 'https://github.com/BioChainAI/SHD-CCP/tree/main/prompts';
+        const PROMPTS_LOCAL_MANIFEST = 'prompts/index.json';
+        let promptsRequested = false;
 
         function togglePromptModule() {
             const body = document.getElementById('prompt-module-body');
@@ -998,6 +1078,10 @@
             chev.closest('button').setAttribute('aria-expanded', String(isHidden));
             if (badge) {
                 badge.textContent = isHidden ? 'Expanded • Ready to Copy' : 'Minimized by Default • Click to Expand';
+            }
+            if (isHidden && !promptsRequested) {
+                promptsRequested = true;
+                scanGithubPromptsFolder();
             }
         }
 
@@ -1015,25 +1099,85 @@
             return url.href;
         }
 
-        async function selectBuiltinPrompt() {
-            const sel = document.getElementById('builtin-prompt-select');
+        async function listPromptFolder(folderUrl) {
+            const response = await fetch(explainerPromptUrl(folderUrl));
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const data = await response.json();
+            if (!Array.isArray(data)) throw new Error('expected a folder listing');
+            const entries = data
+                .filter(item => item && typeof item.name === 'string' && /\.md$/i.test(item.name)
+                    && item.type !== 'dir' && item.name.toLowerCase() !== 'readme.md')
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map(item => {
+                    const url = explainerPromptUrl(item.download_url || item.url || item.name, response.url);
+                    let htmlUrl = url;
+                    try { if (item.html_url) htmlUrl = explainerPromptUrl(item.html_url, response.url); } catch (_) { /* Keep the raw URL. */ }
+                    return { name: item.name, url, htmlUrl };
+                });
+            if (!entries.length) throw new Error('no Markdown files found');
+            return entries;
+        }
+
+        function setActivePromptLink(href) {
+            const link = document.getElementById('view-prompt-github');
+            if (link) link.href = href || PROMPTS_FOLDER_WEB;
+        }
+
+        async function scanGithubPromptsFolder() {
+            const input = document.getElementById('github-folder-url');
+            const status = document.getElementById('github-scan-status');
+            const select = document.getElementById('prompt-select');
+            const viewer = document.getElementById('prompt-markdown-viewer');
+            if (!input || !status || !select || !viewer) return;
+            const request = ++promptScanRequest;
+            if (!input.value.trim()) input.value = PROMPTS_FOLDER_API;
+            const folderUrl = input.value.trim();
+            status.textContent = 'Listing Markdown prompts…';
+            select.disabled = true;
+            let entries;
+            let note;
+            try {
+                entries = await listPromptFolder(folderUrl);
+                note = `Found ${entries.length} prompts at ${new URL(folderUrl, document.baseURI).host}.`;
+            } catch (error) {
+                try {
+                    entries = await listPromptFolder(PROMPTS_LOCAL_MANIFEST);
+                    note = `Could not list that folder (${error.message}). Showing this site's copy of prompts/ (${entries.length} files).`;
+                } catch (_) {
+                    if (request !== promptScanRequest) return;
+                    select.replaceChildren(new Option('No prompts loaded', ''));
+                    viewer.value = '';
+                    setActivePromptLink(PROMPTS_FOLDER_WEB);
+                    status.textContent = `Could not load prompts (${error.message}). Use View on GitHub to browse them.`;
+                    return;
+                }
+            }
+            if (request !== promptScanRequest) return;
+            select.replaceChildren(...entries.map(entry => {
+                const option = new Option(entry.name, entry.url);
+                option.dataset.filename = entry.name;
+                option.dataset.htmlUrl = entry.htmlUrl;
+                return option;
+            }));
+            select.disabled = false;
+            status.textContent = note;
+            await selectPrompt();
+        }
+
+        async function selectPrompt() {
+            const sel = document.getElementById('prompt-select');
             const viewer = document.getElementById('prompt-markdown-viewer');
             const fname = document.getElementById('active-prompt-filename');
             const status = document.getElementById('github-scan-status');
-            if (!sel || !viewer) return;
+            const option = sel && sel.selectedOptions[0];
+            if (!option || !option.value || !viewer) return;
             const request = ++promptSelectionRequest;
-            const key = sel.value;
-            const option = sel.selectedOptions[0];
-            if (fname) fname.textContent = option && option.dataset.filename ? option.dataset.filename : 'prompts/' + key;
-            if (Object.prototype.hasOwnProperty.call(BUILTIN_PROMPTS, key)) {
-                viewer.value = BUILTIN_PROMPTS[key];
-                viewer.removeAttribute('aria-busy');
-                return;
-            }
+            if (fname) fname.textContent = option.dataset.filename || option.textContent;
+            setActivePromptLink(option.dataset.htmlUrl);
             viewer.value = '';
             viewer.setAttribute('aria-busy', 'true');
             try {
-                const response = await fetch(explainerPromptUrl(key));
+                const response = await fetch(explainerPromptUrl(option.value));
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 let content;
                 if ((response.headers.get('content-type') || '').includes('json')) {
@@ -1049,62 +1193,12 @@
                 } else content = await response.text();
                 if (request !== promptSelectionRequest) return;
                 viewer.value = content;
-                if (status) status.textContent = 'Markdown loaded. Review it before copying.';
             } catch (error) {
                 if (request !== promptSelectionRequest) return;
                 viewer.value = '';
-                if (status) status.textContent = 'Could not load this prompt: ' + error.message;
+                if (status) status.textContent = `Could not load ${option.dataset.filename || 'this prompt'}: ${error.message}`;
             } finally {
                 if (request === promptSelectionRequest) viewer.removeAttribute('aria-busy');
-            }
-        }
-
-        function restoreBuiltinPromptOptions() {
-            const select = document.getElementById('builtin-prompt-select');
-            select.replaceChildren(...Object.keys(BUILTIN_PROMPTS).map(name => {
-                const option = document.createElement('option');
-                option.value = name;
-                option.textContent = name;
-                return option;
-            }));
-            selectBuiltinPrompt();
-        }
-
-        async function scanGithubPromptsFolder() {
-            const input = document.getElementById('github-folder-url');
-            const status = document.getElementById('github-scan-status');
-            const select = document.getElementById('builtin-prompt-select');
-            if (!input || !status || !select) return;
-            const request = ++promptScanRequest;
-            const folderUrl = input.value.trim();
-            if (!folderUrl) {
-                restoreBuiltinPromptOptions();
-                status.textContent = 'Enter a folder URL to scan. Using the five bundled prompts.';
-                return;
-            }
-            status.textContent = 'Scanning for Markdown prompts…';
-            try {
-                const response = await fetch(explainerPromptUrl(folderUrl));
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                const data = await response.json();
-                if (!Array.isArray(data)) throw new Error('Use a GitHub Contents API or JSON manifest URL.');
-                const options = data.filter(item => item && typeof item.name === 'string' && item.name.endsWith('.md') && item.type !== 'dir').map(item => {
-                    const source = item.download_url || item.url || item.name;
-                    const option = document.createElement('option');
-                    option.value = explainerPromptUrl(source, response.url);
-                    option.dataset.filename = item.name;
-                    option.textContent = item.name;
-                    return option;
-                });
-                if (!options.length) throw new Error('No Markdown files returned.');
-                if (request !== promptScanRequest) return;
-                select.replaceChildren(...options);
-                status.textContent = 'Found ' + options.length + ' Markdown files.';
-                await selectBuiltinPrompt();
-            } catch (error) {
-                if (request !== promptScanRequest) return;
-                restoreBuiltinPromptOptions();
-                status.textContent = 'Scan unavailable (' + error.message + '). Using the five bundled prompts.';
             }
         }
 
@@ -1144,24 +1238,28 @@
             }
         }
 
-        window.addEventListener('resize', () => {
-            const cCont = document.getElementById('cube-canvas-container');
-            if (cCont && cubeRenderer && cubeCamera) {
-                const w = cCont.clientWidth || 500;
-                const h = cCont.clientHeight || 380;
-                cubeCamera.aspect = w / h;
-                cubeCamera.updateProjectionMatrix();
-                cubeRenderer.setSize(w, h);
+        // Match each renderer to its container whenever the container changes size: window resizes,
+        // phone rotation, or the guide being shown after it was hidden. A hidden (0px) container keeps
+        // the last good size, so the canvas is never resized to nothing.
+        function fitRenderer(container, renderer, camera) {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (!w || !h) return;
+            const size = renderer.getSize(new THREE.Vector2());
+            if (size.x === w && size.y === h) return;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        function keepRendererSized(container, renderer, camera) {
+            fitRenderer(container, renderer, camera);
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(() => fitRenderer(container, renderer, camera)).observe(container);
+            } else {
+                window.addEventListener('resize', () => fitRenderer(container, renderer, camera));
             }
-            const tCont = document.getElementById('torus-canvas-container');
-            if (tCont && torusRenderer && torusCamera) {
-                const w = tCont.clientWidth || 600;
-                const h = tCont.clientHeight || 390;
-                torusCamera.aspect = w / h;
-                torusCamera.updateProjectionMatrix();
-                torusRenderer.setSize(w, h);
-            }
-        });
+        }
 
         let explainerInitialized = false;
         let explainerFrame = null;
@@ -1208,7 +1306,6 @@
                 updateTtpCalculator();
                 updateFalconCalculator();
                 renderFaqAccordion();
-                selectBuiltinPrompt();
                 explainerInitialized = true;
             }
             // These can be retried if Three.js was not available on initial load.
@@ -1222,6 +1319,9 @@
             }
             if (explainerFrame === null) animateLoop();
         }
+
+        // Static formulas need no layout, so they are typeset once even while the guide is hidden.
+        typesetMath(document.getElementById('interactive-explainer'));
 
         document.addEventListener('shd-content-ready', initializeExplainer);
         window.addEventListener('shd-content-ready', initializeExplainer);

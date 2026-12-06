@@ -7,6 +7,10 @@
     <meta name="description" content="Explore SHD-CCP with an interactive packet pipeline, 64-bit voxel register, toroidal models, and the original Digital Seed briefing.">
     <link rel="stylesheet" href="assets/tailwind.css">
     <link rel="stylesheet" href="assets/explainer.css">
+    <!-- KaTeX typesets the guide's formulas; assets/explainer.js runs auto-render after each update -->
+    <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+    <script defer src="assets/vendor/katex/katex.min.js"></script>
+    <script defer src="assets/vendor/katex/auto-render.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Shared Three.js for the architecture guide -->
     <script src="assets/vendor/three.min.js"></script>
@@ -40,7 +44,9 @@
             background-color: #0d4b4b; /* Dark cyan */
             color: #adefff; /* Light cyan */
             z-index: 1000;
-            transition: bottom 0.5s ease-in-out;
+            /* Hidden while parked below the screen, so a collapsing mobile toolbar cannot reveal it. */
+            visibility: hidden;
+            transition: bottom 0.5s ease-in-out, visibility 0.5s;
             font-weight: 500;
             border: 1px solid #00ffff; /* Bright cyan */
         }
@@ -69,6 +75,58 @@
             border: 1px solid rgba(0, 255, 255, 0.5);
             object-fit: cover;
         }
+
+        /* BioChain AI ecosystem bar (header) and footer */
+        .eco-bar {
+            background: rgba(0, 20, 20, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+        .eco-bar-title {
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #22d3ee;
+        }
+        .eco-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.8125rem;
+        }
+        .eco-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(0, 255, 255, 0.22);
+            background: rgba(0, 40, 40, 0.45);
+            color: #a5f3fc;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .eco-chip strong { color: #ecfeff; font-weight: 600; }
+        .eco-chip-primary { border-color: rgba(0, 255, 255, 0.55); background: rgba(0, 80, 80, 0.45); }
+        .eco-chip:hover { background: rgba(0, 80, 80, 0.65); border-color: rgba(0, 255, 255, 0.6); }
+        .eco-chip:focus-visible, .eco-footer a:focus-visible {
+            outline: 2px solid #67e8f9;
+            outline-offset: 2px;
+        }
+        .eco-footer { border-top: 1px solid rgba(0, 255, 255, 0.2); }
+        .eco-footer h2 {
+            margin-bottom: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #67e8f9;
+        }
+        .eco-footer li + li { margin-top: 0.4rem; }
+        .eco-footer a { color: #a5f3fc; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0, 255, 255, 0.3); }
+        .eco-footer a:hover { color: #ecfeff; text-decoration-color: currentColor; }
+        .eco-footer-note { margin-top: 2rem; font-size: 0.75rem; color: #0891b2; text-align: center; }
     </style>
 </head>
 <body>
@@ -102,6 +160,20 @@
                 <a href="#digital-seed-briefing" class="underline underline-offset-4">Digital Seed briefing</a>
                 <a href="Geometric_Engine/Geometric_Engine_Tutorial.html" class="underline underline-offset-4">Geometric Engine</a>
                 <a href="manual/" class="underline underline-offset-4">SHD-CCP Manual</a>
+            </nav>
+            <nav id="ecosystem-bar" aria-label="BioChain AI ecosystem" class="eco-bar mt-6 mx-auto max-w-5xl rounded-2xl p-3">
+                <p class="eco-bar-title">BioChain AI ecosystem</p>
+                <ul class="eco-list">
+                    <li><a class="eco-chip eco-chip-primary" href="https://github.com/BioChainAI/SHD-CCP" target="_blank" rel="noopener"><strong>SHD-CCP</strong> code</a></li>
+                    <li><a class="eco-chip" href="https://github.com/BioChainAI/SHD-CCP/issues" target="_blank" rel="noopener">Issues</a></li>
+                    <li><a class="eco-chip" href="https://github.com/BioChainAI/SHD-CCP/tree/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs" target="_blank" rel="noopener">Specs · RFCs 00–06</a></li>
+                    <li><a class="eco-chip" href="https://github.com/BioChainAI/Geometric-Labs/tree/main/Research_IDE/papers" target="_blank" rel="noopener">Papers (PDF)</a></li>
+                    <li><a class="eco-chip" href="https://github.com/BioChainAI/SHD-CCP-core" target="_blank" rel="noopener"><strong>SHD-CCP-core</strong> tile codecs · RFC 07</a></li>
+                    <li><a class="eco-chip" href="https://biochainai.github.io/BioChain-AI/" target="_blank" rel="noopener"><strong>BioChain AI</strong> platform</a></li>
+                    <li><a class="eco-chip" href="https://biochainai.github.io/Owl-Academy/" target="_blank" rel="noopener"><strong>Owl Academy</strong> course</a></li>
+                    <li><a class="eco-chip" href="https://biochainai.github.io/Geometric-Labs/" target="_blank" rel="noopener"><strong>Geometric Labs</strong> research</a></li>
+                    <li><a class="eco-chip" href="https://biochainai.github.io/Ebayednoob/" target="_blank" rel="noopener"><strong>Simulation library</strong></a></li>
+                </ul>
             </nav>
         </header>
 
@@ -160,7 +232,7 @@
                         From a <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">64-bit register</span> to a geometric model
                     </h2>
                     <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                        Explore how the Symbolic High-Dimensional Context-Compression Protocol (SHD-CCP) represents a 64-bit word as a 4×4×4 grid. Follow a packet through the proposed architecture, flip individual bits, and compare example geometric mappings. Start with the pipeline, then try the cube and torus controls. These are design models: the <code class="text-cyan-300">shdccp/2</code> stream packet in Owl-Academy's biochains is a different 64-bit word, not an RFC 01 tile, and RFC 07 in <a href="https://github.com/BioChainAI/SHD-CCP-core" class="underline underline-offset-4">BioChainAI/SHD-CCP-core</a> specifies it.
+                        Explore how the Symbolic High-Dimensional Context-Compression Protocol (SHD-CCP) represents a 64-bit word as a $4 \times 4 \times 4$ grid. Follow a packet through the proposed architecture, flip individual bits, and compare example geometric mappings. Start with the pipeline, then try the cube and torus controls. These are design models: the <code class="text-cyan-300">shdccp/2</code> stream packet in Owl-Academy's biochains is a different 64-bit word, not an RFC 01 tile, and RFC 07 in <a href="https://github.com/BioChainAI/SHD-CCP-core" class="underline underline-offset-4">BioChainAI/SHD-CCP-core</a> specifies it.
                     </p>
                 </div>
 
@@ -228,6 +300,16 @@
                     <pre id="pipe-stage-code" class="text-xs font-mono text-cyan-300 bg-black/50 p-4 rounded-xl overflow-x-auto leading-relaxed flex-1"></pre>
                 </div>
             </div>
+
+            <aside class="module-sources" aria-label="Module 00 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md#pinned-fields" target="_blank" rel="noopener">RFC 01 · 64-bit Einstein Tile (draft)</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine/src/geometric_engine/tile_codec.py" target="_blank" rel="noopener">Reference tile codec (Python)</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/test_vectors/einstein_tiles_forms_0_15.json" target="_blank" rel="noopener">Golden vectors · Forms 0–15</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md" target="_blank" rel="noopener">RFC 07 · <code>shdccp/2</code> stream packet</a>
+                <a href="manual/">SHD-CCP Manual</a>
+                <p class="module-sources-note">The seven stages and four-slab field layout are this guide’s teaching model. Draft RFC 01 pins only two fields so far: the South Halo (bits 56–63) and the Form ID (bits 36–39). RFC 07’s <code>shdccp/2</code> stream packet is a different 64-bit word.</p>
+            </aside>
         </section>
 
         <!-- MODULE 01: THE ASCII TRAP VS. 3D PERIODIC TABLE ANALOGY LAB -->
@@ -278,7 +360,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <span class="text-[11px] font-mono uppercase text-emerald-400">SHD-CCP Pipeline (3D Periodic Table on a Torus)</span>
-                            <h3 class="text-base font-bold text-white">64-Bit Cubic Register (<span class="whitespace-normal">ℤ₄³</span> Topological Invariants)</h3>
+                            <h3 class="text-base font-bold text-white">64-Bit Cubic Register ($\mathbb{Z}_4^3$ Topological Invariants)</h3>
                         </div>
                         <span id="shd-verdict-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Homologous Orbit</span>
                     </div>
@@ -301,13 +383,21 @@
                     <p id="shd-explanation" class="text-xs text-slate-300 leading-relaxed"></p>
                 </div>
             </div>
+
+            <aside class="module-sources" aria-label="Module 01 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/02_Validation_Matrix/kernels/kernel_0x8_holographic_triplet_concept_vector.json" target="_blank" rel="noopener">Codex-semantics kernel 0x8 · Holographic Triplet Concept Vector</a>
+                <a href="https://biochainai.github.io/Owl-Academy/Library/Experimental_Systems/Ontological_Codex/" target="_blank" rel="noopener">Ontological Codex (Owl Academy)</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric%20Calculation/Geometric%20Computation%20vs%20IEEE%20754.md" target="_blank" rel="noopener">Geometric Computation vs. IEEE 754</a>
+                <p class="module-sources-note">The “cat”, “dog”, “car” and metal registers are preset examples chosen to illustrate the idea, not learned encodings.</p>
+            </aside>
         </section>
 
         <!-- MODULE 02: 64-BIT CUBIC REGISTER LAB + PSEUDO-FPGA SWITCHER + 2D KERNEL DESIGNER -->
         <section id="mod-cube" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                 <div>
-                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Module 02 • 4×4×4 Voxel Lattice & Polymorphic Pseudo-FPGA</span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Module 02 • $4 \times 4 \times 4$ Voxel Lattice & Polymorphic Pseudo-FPGA</span>
                     <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Interactive 64-Bit Cubic Register, Pseudo-FPGA Switcher & 2D Kernel Designer</h2>
                 </div>
 
@@ -335,7 +425,7 @@
                     <button onclick="setFpgaMode('toroidal')" id="fpga-btn-toroidal" class="p-3 rounded-xl text-left border transition cursor-pointer bg-cyan-500/15 border-cyan-500/50">
                         <div class="text-[11px] font-mono text-cyan-300 font-bold">Form ID 12–15 • Toroidal Mode</div>
                         <div class="text-xs text-white font-semibold mt-0.5">Cubic → Toroidal Ontology</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Z3: Quat Core | Z2: Trefoil | Z1: Major Θ | Z0: Minor Φ</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Z3: Quat Core | Z2: Trefoil | Z1: Major $\Theta$ | Z0: Minor $\Phi$</div>
                     </button>
 
                     <button onclick="setFpgaMode('ttp_mode_a')" id="fpga-btn-ttp_mode_a" class="p-3 rounded-xl text-left border transition cursor-pointer bg-slate-900/80 border-slate-800 hover:border-slate-700">
@@ -353,7 +443,7 @@
                     <button onclick="setFpgaMode('cymatic')" id="fpga-btn-cymatic" class="p-3 rounded-xl text-left border transition cursor-pointer bg-slate-900/80 border-slate-800 hover:border-slate-700">
                         <div class="text-[11px] font-mono text-amber-300 font-bold">Form ID 0–2 • Cymatic Cascade</div>
                         <div class="text-xs text-white font-semibold mt-0.5">Tri-Tier Shader & Zeta Return</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Z3: Shape Pwr | Z2: TQF Torsion | Z1: Agent A ω | Z0: ΔT</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Z3: Shape Pwr | Z2: TQF Torsion | Z1: Agent A $\omega$ | Z0: $\Delta T$</div>
                     </button>
                 </div>
             </div>
@@ -364,7 +454,7 @@
                 <div class="lg:col-span-6 glass-sub rounded-2xl p-4 flex flex-col justify-between space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm font-bold text-white">3D <span class="whitespace-normal">4 × 4 × 4</span> Voxel Lattice (<span class="whitespace-normal">ℤ₄³</span>)</h3>
+                            <h3 class="text-sm font-bold text-white">3D $4 \times 4 \times 4$ Voxel Lattice ($\mathbb{Z}_4^3$)</h3>
                             <p class="text-[11px] text-slate-400">Drag to orbit • Click any bit or 2D slab cell to toggle</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
@@ -423,8 +513,8 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
                     <div>
                         <span class="text-[11px] font-mono uppercase text-purple-400">Hardware 2D LUT Spatial Kernel Studio • Rule 2 Alignment</span>
-                        <h3 class="text-base sm:text-lg font-bold text-white">Interactive 2D Planar Slab Kernel Designer (<span class="whitespace-normal">4 × [4 × 4]</span> Z-Slices)</h3>
-                        <p class="text-xs text-slate-400">Each horizontal <span class="whitespace-normal">4 × 4</span> slice of the cube is a 16-bit word (<code class="text-purple-300">uint16_t</code>). Apply 2D geometric kernels or click cells directly.</p>
+                        <h3 class="text-base sm:text-lg font-bold text-white">Interactive 2D Planar Slab Kernel Designer ($4 \times [4 \times 4]$ Z-Slices)</h3>
+                        <p class="text-xs text-slate-400">Each horizontal $4 \times 4$ slice of the cube is a 16-bit word (<code class="text-purple-300">uint16_t</code>). Apply 2D geometric kernels or click cells directly.</p>
                     </div>
 
                     <!-- Kernel Controls -->
@@ -457,6 +547,16 @@
                 <!-- Four 4x4 2D Slab Matrices -->
                 <div id="planar-slabs-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
             </div>
+
+            <aside class="module-sources" aria-label="Module 02 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md#pinned-fields" target="_blank" rel="noopener">RFC 01 · Form ID routing field</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology" target="_blank" rel="noopener">Kernel Ontology · one layout per Form ID</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/base_64bit_tile.json" target="_blank" rel="noopener">Tile bounds &amp; Form ID header</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/01_Incubator_Experimental/proposed_pointers/kernel_0x4_voxel_cube.json" target="_blank" rel="noopener">Form 0x4 · Voxel Cube kernel (incubator)</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/test_vectors/einstein_tiles_forms_0_15.json" target="_blank" rel="noopener">Golden vectors · Forms 0–15</a>
+                <p class="module-sources-note">The four field views, the slab layout and the 2D kernel masks are teaching models; no specification defines them yet. The draft sources also disagree on where the Form ID sits: RFC 01 uses bits 36–39 and the Kernel Ontology header uses bits 60–63, a conflict both mark as open.</p>
+            </aside>
         </section>
 
         <!-- MODULE 03: 3D TOROIDAL MANIFOLD & TORSIONAL MARKOV PUMP -->
@@ -466,18 +566,21 @@
                     <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Module 03 • Double-Cover 720:1 Spinor Projection</span>
                     <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Interactive 3D Toroidal Manifold & Torsional Markov Pump</h2>
                 </div>
-                <button id="torus-pump-btn" onclick="toggleMarkovPump()" class="px-3.5 py-1.5 rounded-xl text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">
-                    ⏸ Torsional Markov Pump: RUNNING
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="genesis/" target="_blank" rel="noopener" class="launch-link">Launch full-screen packet visualizer</a>
+                    <button id="torus-pump-btn" onclick="toggleMarkovPump()" class="px-3.5 py-1.5 rounded-xl text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">
+                        ⏸ Torsional Markov Pump: RUNNING
+                    </button>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 glass-sub rounded-2xl p-4 space-y-3">
                     <div id="torus-canvas-container" class="w-full h-[390px] rounded-xl bg-black/60 border border-slate-800 relative overflow-hidden"></div>
                     <div class="flex flex-wrap items-center justify-between text-xs font-mono text-slate-400 px-1">
-                        <span>🟢 "cat" (<span class="whitespace-normal">Θ=42°, Φ=18°</span>)</span>
-                        <span>🩵 "dog" (<span class="whitespace-normal">Θ=42°, Φ=24°</span>)</span>
-                        <span>🟠 "car" (<span class="whitespace-normal">Θ=215°, Φ=196°</span>)</span>
+                        <span>🟢 "cat" ($\Theta=42^\circ, \Phi=18^\circ$)</span>
+                        <span>🩵 "dog" ($\Theta=42^\circ, \Phi=24^\circ$)</span>
+                        <span>🟠 "car" ($\Theta=215^\circ, \Phi=196^\circ$)</span>
                         <span>🟣 Active Probe Trajectory</span>
                     </div>
                 </div>
@@ -486,13 +589,13 @@
                     <div class="space-y-4">
                         <h3 class="text-base font-bold text-white">Toroidal Phase & Frenet-Serret Controls</h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            Notice how <strong>"cat"</strong> and <strong>"dog"</strong> sit on the exact same major poloidal ring (<span class="whitespace-normal">Θ = 42°</span>), separated only by a <span class="whitespace-normal">6°</span> minor poloidal spin (<span class="whitespace-normal">ΔΦ = 6°</span>). Meanwhile, <strong>"car"</strong> sits on the opposite side of the torus (<span class="whitespace-normal">Θ = 215°</span>).
+                            Notice how <strong>"cat"</strong> and <strong>"dog"</strong> sit on the exact same major poloidal ring ($\Theta = 42^\circ$), separated only by a $6^\circ$ minor poloidal spin ($\Delta\Phi = 6^\circ$). Meanwhile, <strong>"car"</strong> sits on the opposite side of the torus ($\Theta = 215^\circ$).
                         </p>
 
                         <div class="space-y-3 font-mono text-xs">
                             <div>
                                 <div class="flex justify-between text-slate-300 mb-1">
-                                    <span>Major Toroidal Angle (<span class="whitespace-normal">Θ</span> • Z=1 Slab):</span>
+                                    <span>Major Toroidal Angle ($\Theta$ • Z=1 Slab):</span>
                                     <span id="torus-theta-val" class="text-emerald-400 font-bold">42°</span>
                                 </div>
                                 <input id="torus-theta-slider" aria-label="Toroidal major angle Θ" type="range" min="0" max="360" value="42" oninput="updateTorusSliders()" class="w-full accent-emerald-400 cursor-pointer">
@@ -500,7 +603,7 @@
 
                             <div>
                                 <div class="flex justify-between text-slate-300 mb-1">
-                                    <span>Minor Poloidal Spin (<span class="whitespace-normal">Φ</span> • Z=0 Slab):</span>
+                                    <span>Minor Poloidal Spin ($\Phi$ • Z=0 Slab):</span>
                                     <span id="torus-phi-val" class="text-cyan-400 font-bold">18°</span>
                                 </div>
                                 <input id="torus-phi-slider" aria-label="Toroidal minor angle Φ" type="range" min="0" max="360" value="18" oninput="updateTorusSliders()" class="w-full accent-cyan-400 cursor-pointer">
@@ -508,7 +611,7 @@
 
                             <div>
                                 <div class="flex justify-between text-slate-300 mb-1">
-                                    <span>Frenet-Serret Torsion (<span class="whitespace-normal">τ</span> Winding Ratio):</span>
+                                    <span>Frenet-Serret Torsion ($\tau$ Winding Ratio):</span>
                                     <span id="torus-tau-val" class="text-purple-400 font-bold">7:3 Knot</span>
                                 </div>
                                 <input id="torus-tau-slider" aria-label="Torsion ratio τ" type="range" min="1" max="12" value="7" oninput="updateTorusSliders()" class="w-full accent-purple-400 cursor-pointer">
@@ -517,22 +620,31 @@
                     </div>
 
                     <div class="p-4 rounded-xl bg-black/50 border border-slate-800 font-mono text-xs space-y-1.5">
-                        <div class="text-slate-400">TOROIDAL PROJECTION EQUATIONS</div>
-                        <div class="text-cyan-300"><span class="whitespace-normal">X(Θ,Φ) = (R + rcos Φ)cos Θ</span></div>
-                        <div class="text-purple-300"><span class="whitespace-normal">Y(Θ,Φ) = (R + rcos Φ)sin Θ</span></div>
-                        <div class="text-emerald-300"><span class="whitespace-normal">Z(Φ) = rsin Φ</span></div>
+                        <div class="text-slate-400">TOROIDAL PROJECTION EQUATIONS ON $T^2 = S^1 \times S^1$</div>
+                        <div class="text-cyan-300">$X(\Theta,\Phi) = (R + r\cos\Phi)\cos\Theta$</div>
+                        <div class="text-purple-300">$Y(\Theta,\Phi) = (R + r\cos\Phi)\sin\Theta$</div>
+                        <div class="text-emerald-300">$Z(\Phi) = r\sin\Phi$</div>
                         <div id="torus-live-xyz" class="text-slate-300 pt-1 border-t border-slate-800">Probe XYZ: (3.21, 2.89, 0.36)</div>
                     </div>
                 </div>
             </div>
+
+            <aside class="module-sources" aria-label="Module 03 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="genesis/" target="_blank" rel="noopener">Genesis packet visualizer (full screen)</a>
+                <a href="https://biochainai.github.io/Ebayednoob/Physics%20and%20Mathematics/Nested%20Toroid%20Generator/Nested%20Toroid%20Visualizer.html" target="_blank" rel="noopener">Nested Toroid Generator</a>
+                <a href="https://biochainai.github.io/Owl-Academy/Library/Community%20%26%20Research/Independent_Learning/Torsional_Markov_Pump/Intro_Tutorial.html" target="_blank" rel="noopener">Torsional Markov Pump tutorial (Owl Academy)</a>
+                <a href="https://github.com/BioChainAI/Geometric-Labs/tree/main/Research_IDE/papers/RP-0004_torsional-markov-mathematical-model" target="_blank" rel="noopener">Torsional Markov Pump model · paper RP-0004</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine/src/geometric_engine/calculators/ttmpt_pump.py" target="_blank" rel="noopener">TTMPT pump reference code</a>
+            </aside>
         </section>
 
         <!-- MODULE 04: LIVE O(1) 64-BIT HARDWARE ALU COMPARATOR -->
         <section id="mod-alu" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                 <div>
-                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Module 04 • Single-Cycle Bitwise Distance vs. <span class="whitespace-normal">O(D)</span> Cosine Similarity</span>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Live <span class="whitespace-normal">O(1)</span> 64-Bit ALU Comparator (<code class="text-cyan-300">XOR</code> + <code class="text-cyan-300">POPCNT</code>)</h2>
+                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Module 04 • Single-Cycle Bitwise Distance vs. $O(D)$ Cosine Similarity</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Live $O(1)$ 64-Bit ALU Comparator (<code class="text-cyan-300">XOR</code> + <code class="text-cyan-300">POPCNT</code>)</h2>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
                     <select id="alu-select-a" aria-label="Register A example" onchange="runAluComparison()" class="bg-slate-900 text-cyan-300 border border-slate-700 rounded-xl px-3 py-1.5">
@@ -552,6 +664,13 @@
             </div>
 
             <div id="alu-results-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4 font-mono text-xs"></div>
+
+            <aside class="module-sources" aria-label="Module 04 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/02_local_engine_and_qcc.md" target="_blank" rel="noopener">RFC 02 · Garner CRT &amp; Gram-TQF</a>
+                <a href="Geometric%20Calculation/Geometric_calculator%20(V2).html" target="_blank" rel="noopener">Geometric Calculator V2</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric%20Calculation/Geometric%20Computation%20vs%20IEEE%20754.md" target="_blank" rel="noopener">Geometric Computation vs. IEEE 754</a>
+            </aside>
         </section>
 
         <!-- MODULE 05: INTERACTIVE CYMATIC CASCADE & TRI-TIER GOVERNANCE SIMULATOR -->
@@ -559,11 +678,14 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                 <div>
                     <span class="text-xs font-mono uppercase tracking-wider text-pink-400">Module 05 • Micro → Meso → Macro → Zero-Point Subsumption</span>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Interactive Cymatic Cascade, TQF Sieve & Zeta-Pole Return (<span class="whitespace-normal">Δ T</span>)</h2>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Interactive Cymatic Cascade, TQF Sieve & Zeta-Pole Return ($\Delta T$)</h2>
                 </div>
-                <button onclick="harmonizeCymaticAgents()" class="px-3.5 py-1.5 rounded-xl text-xs font-mono bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 cursor-pointer">
-                    ✨ Harmonize Triad (Achieve ΔT = 0 Equilibrium)
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="https://biochainai.github.io/Ebayednoob/Simulation%20Homepage/Geometric%20Weave%20and%20Loom%20Processing/Holographic%2064-Voxel%20Memory%20Weave.html" target="_blank" rel="noopener" class="launch-link">Launch full-screen voxel weave</a>
+                    <button onclick="harmonizeCymaticAgents()" class="px-3.5 py-1.5 rounded-xl text-xs font-mono bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 cursor-pointer">
+                        ✨ Harmonize Triad (Achieve $\Delta T = 0$ Equilibrium)
+                    </button>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -572,14 +694,14 @@
                     <div class="space-y-1">
                         <h3 class="text-base font-bold text-white">Tri-Phase Micro-Agents & Master Clock Governance</h3>
                         <p class="text-xs text-slate-300">
-                            <strong>Agent A (<span class="whitespace-normal">0°</span>)</strong> acts as the <code class="text-pink-300">Master Clock (derivedMacroFreq)</code>. If <strong>Agent B (<span class="whitespace-normal">+120°</span>)</strong> or <strong>Agent C (<span class="whitespace-normal">-120°</span>)</strong> diverge in tension/torsion, the <strong>Triple Quad Formula (TQF)</strong> triangle warps, generating a non-zero <strong>Zeta-Pole Scalar Return (<span class="whitespace-normal">Δ T</span>)</strong> at the central <span class="whitespace-normal">(3,7)</span> Torus Knot.
+                            <strong>Agent A ($0^\circ$)</strong> acts as the <code class="text-pink-300">Master Clock (derivedMacroFreq)</code>. If <strong>Agent B ($+120^\circ$)</strong> or <strong>Agent C ($-120^\circ$)</strong> diverge in tension/torsion, the <strong>Triple Quad Formula (TQF)</strong> triangle warps, generating a non-zero <strong>Zeta-Pole Scalar Return ($\Delta T$)</strong> at the central $(3,7)$ Torus Knot.
                         </p>
                     </div>
 
                     <div class="space-y-3 font-mono text-xs">
                         <div class="p-3 rounded-xl bg-black/40 border border-rose-500/30">
                             <div class="flex justify-between text-rose-300 mb-1">
-                                <span>🔴 Agent A (0° • Master Clock Oracle Tension):</span>
+                                <span>🔴 Agent A ($0^\circ$ • Master Clock Oracle Tension):</span>
                                 <span id="cym-a-val">50</span>
                             </div>
                             <input id="cym-a-slider" aria-label="Agent A master clock" type="range" min="10" max="95" value="50" oninput="updateCymaticSimulator()" class="w-full accent-rose-500 cursor-pointer">
@@ -587,7 +709,7 @@
 
                         <div class="p-3 rounded-xl bg-black/40 border border-emerald-500/30">
                             <div class="flex justify-between text-emerald-300 mb-1">
-                                <span>🟢 Agent B (+120° • Certifier A Tension):</span>
+                                <span>🟢 Agent B ($+120^\circ$ • Certifier A Tension):</span>
                                 <span id="cym-b-val">50</span>
                             </div>
                             <input id="cym-b-slider" aria-label="Agent B phase" type="range" min="10" max="95" value="50" oninput="updateCymaticSimulator()" class="w-full accent-emerald-500 cursor-pointer">
@@ -595,7 +717,7 @@
 
                         <div class="p-3 rounded-xl bg-black/40 border border-blue-500/30">
                             <div class="flex justify-between text-blue-300 mb-1">
-                                <span>🔵 Agent C (-120° • Certifier B Tension):</span>
+                                <span>🔵 Agent C ($-120^\circ$ • Certifier B Tension):</span>
                                 <span id="cym-c-val">50</span>
                             </div>
                             <input id="cym-c-slider" aria-label="Agent C phase" type="range" min="10" max="95" value="50" oninput="updateCymaticSimulator()" class="w-full accent-blue-500 cursor-pointer">
@@ -608,8 +730,8 @@
                             <div id="cym-tqf-skew" class="text-lg font-bold text-emerald-400 mt-0.5">0.00% (Symmetric)</div>
                         </div>
                         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                            <span class="text-slate-400">ZETA-POLE RETURN (ΔT)</span>
-                            <div id="cym-delta-t" class="text-lg font-bold text-cyan-300 mt-0.5">ΔT = 0 (Crystallized)</div>
+                            <span class="text-slate-400">ZETA-POLE RETURN ($\Delta T$)</span>
+                            <div id="cym-delta-t" class="text-lg font-bold text-cyan-300 mt-0.5">$\Delta T = 0$ (Crystallized)</div>
                         </div>
                     </div>
                 </div>
@@ -617,7 +739,7 @@
                 <!-- Right Live SVG Visualizer: TQF Sieve + 4x4x4 Macro Bounce -->
                 <div class="lg:col-span-6 glass-sub rounded-2xl p-5 flex flex-col items-center justify-center space-y-3">
                     <div class="w-full flex items-center justify-between text-xs font-mono text-slate-400">
-                        <span>Meso TQF Bounding Sieve (<span class="whitespace-normal">120°</span>)</span>
+                        <span>Meso TQF Bounding Sieve ($120^\circ$)</span>
                         <span id="cym-status-pill" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Phase Cancellation: 100%</span>
                     </div>
                     <svg id="cymatic-svg" viewBox="0 0 320 260" class="w-full max-w-[360px] h-[250px] bg-black/50 rounded-xl border border-slate-800">
@@ -636,10 +758,20 @@
                         <circle id="cym-node-c" cx="95" cy="168" r="6" fill="#3b82f6"/>
                     </svg>
                     <p class="text-[11px] font-mono text-slate-400 text-center">
-                        Outer Dashed Frame: <span class="whitespace-normal">4× 4× 4</span> Macro Bounding Walls (`4400` units) • Pink Diamond: `qTri()` Manhattan <span class="whitespace-normal">L₁</span> Bounce • Cyan Triangle: Meso TQF Sieve
+                        Outer Dashed Frame: $4 \times 4 \times 4$ Macro Bounding Walls (<code class="text-slate-300">4400</code> units) • Pink Diamond: <code class="text-pink-300">qTri()</code> Manhattan $L_1$ Bounce • Cyan Triangle: Meso TQF Sieve
                     </p>
                 </div>
             </div>
+
+            <aside class="module-sources" aria-label="Module 05 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://biochainai.github.io/Ebayednoob/Simulation%20Homepage/Geometric%20Weave%20and%20Loom%20Processing/Holographic%2064-Voxel%20Memory%20Weave.html" target="_blank" rel="noopener">Holographic 64-Voxel Memory Weave (full screen)</a>
+                <a href="https://biochainai.github.io/Ebayednoob/Simulation%20Homepage/Geometric%20Weave%20and%20Loom%20Processing/Geometric%20Weave%20and%20Loom%20Processing.html" target="_blank" rel="noopener">Geometric Weave &amp; Loom simulations</a>
+                <a href="https://biochainai.github.io/Ebayednoob/Physics%20and%20Mathematics/Cymatics%20Generators/Simple%20Cymatics.html" target="_blank" rel="noopener">Simple Cymatic Patterns</a>
+                <a href="https://biochainai.github.io/Owl-Academy/Library/Community%20%26%20Research/Independent_Learning/Fluid%20Logic%20Manifolds/Quaternion-Plenum_cymatic_pump.html" target="_blank" rel="noopener">Quaternion Plenum cymatic pump (Owl Academy)</a>
+                <a href="https://github.com/BioChainAI/Geometric-Labs/tree/main/Research_IDE/papers/RP-0003_triple-quad-folded-packet" target="_blank" rel="noopener">Triple Quad folded packet · paper RP-0003</a>
+                <a href="Visualization_Repository/Lattice_Architecture/72-node_Tri_stream_animation.html" target="_blank" rel="noopener">72-node Tri-Stream animation</a>
+            </aside>
         </section>
 
         <!-- MODULE 06: TENSOR TRANSFER PROTOCOL (TTP) & QUANTUM-RESISTANT FALCON PACKET CALCULATOR -->
@@ -658,26 +790,26 @@
                     </div>
                     <h3 class="text-base font-bold text-white">Coarse Value + Residual Demonstration</h3>
                     <p class="text-xs text-slate-300">
-                        Illustrate the coarse-plus-residual idea with a JavaScript number (<span class="whitespace-normal">f_original</span>) using a rounded coarse value (<span class="whitespace-normal">f_coarse</span>) plus a full-precision residual (<span class="whitespace-normal">f_delta</span>). This example does not encode FP8 or FP16 values:
+                        Illustrate the coarse-plus-residual idea with a JavaScript number ($f_{\text{original}}$) using a rounded coarse value ($f_{\text{coarse}}$) plus a full-precision residual ($f_{\text{delta}}$). This example does not encode FP8 or FP16 values:
                     </p>
 
                     <div class="space-y-3 font-mono text-xs">
                         <div>
-                            <label for="ttp-float-input" class="text-slate-400 block mb-1">Input Example Value (<span class="whitespace-normal">f_original</span>):</label>
+                            <label for="ttp-float-input" class="text-slate-400 block mb-1">Input Example Value ($f_{\text{original}}$):</label>
                             <input id="ttp-float-input" aria-label="Example value for coarse and residual decomposition" type="number" step="0.0001" value="3.1415926" oninput="updateTtpCalculator()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-cyan-300">
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div class="p-3 rounded-xl bg-black/40 border border-slate-800">
-                                <div class="text-slate-400">Rounded Coarse (<span class="whitespace-normal">f_coarse</span>)</div>
+                                <div class="text-slate-400">Rounded Coarse ($f_{\text{coarse}}$)</div>
                                 <div id="ttp-coarse-val" class="text-sm font-bold text-amber-300 mt-1">3.1250000</div>
                             </div>
                             <div class="p-3 rounded-xl bg-black/40 border border-slate-800">
-                                <div class="text-slate-400">Residual (<span class="whitespace-normal">f_delta</span>)</div>
+                                <div class="text-slate-400">Residual ($f_{\text{delta}}$)</div>
                                 <div id="ttp-delta-val" class="text-sm font-bold text-purple-300 mt-1">+0.0165926</div>
                             </div>
                         </div>
                         <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between">
-                            <span class="text-emerald-200">Receiver (<span class="whitespace-normal">f_coarse + f_delta</span>):</span>
+                            <span class="text-emerald-200">Receiver ($f_{\text{coarse}} + f_{\text{delta}}$):</span>
                             <span id="ttp-recon-val" class="text-sm font-bold text-emerald-400">3.1415926 (illustrative sum)</span>
                         </div>
                     </div>
@@ -706,12 +838,12 @@
 
                         <div class="grid grid-cols-2 gap-2.5 pt-1">
                             <div class="p-3 rounded-xl bg-black/40 border border-slate-800">
-                                <div class="text-slate-400">GENESIS PACKET (<span class="whitespace-normal">Pɢ</span>)</div>
+                                <div class="text-slate-400">GENESIS PACKET ($P_G$)</div>
                                 <div id="falcon-gen-size" class="text-sm font-bold text-white mt-0.5">1,579 Bytes</div>
                                 <div id="falcon-gen-lat" class="text-xs text-cyan-400 mt-0.5">Serialization: 12.63 μs</div>
                             </div>
                             <div class="p-3 rounded-xl bg-black/40 border border-slate-800">
-                                <div class="text-slate-400">CHAINED PACKET (<span class="whitespace-normal">P꜀</span>)</div>
+                                <div class="text-slate-400">CHAINED PACKET ($P_C$)</div>
                                 <div id="falcon-chain-size" class="text-sm font-bold text-white mt-0.5">1,348 Bytes</div>
                                 <div id="falcon-chain-lat" class="text-xs text-emerald-400 mt-0.5">Serialization: 10.78 μs</div>
                             </div>
@@ -724,6 +856,16 @@
                     </div>
                 </div>
             </div>
+
+            <aside class="module-sources" aria-label="Module 06 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://github.com/BioChainAI/Geometric-Labs/tree/main/Research_IDE/papers/RP-0020_official-fifteen-lemmas" target="_blank" rel="noopener">Fifteen Lemmas monograph §6 · Form ID from TTP</a>
+                <a href="https://github.com/BioChainAI/Owl-Academy/blob/main/Library/SHD-CCP/Developer_Files-%5BUNORGANIZED%5D/SHD-CCP%20Protocol%20Verification%20of%20Transmission%20Specifications%20and%20Latency%20Targets.pdf" target="_blank" rel="noopener">Transmission specifications &amp; latency targets (PDF)</a>
+                <a href="https://github.com/BioChainAI/Owl-Academy/blob/main/Library/SHD-CCP/Developer_Files-%5BUNORGANIZED%5D/SHD-CCP%20Big-Endian%20Hexadecimal%20-%20Binary%20Stream.pdf" target="_blank" rel="noopener">Big-endian hexadecimal / binary stream (PDF)</a>
+                <a href="https://github.com/BioChainAI/Ebayednoob/blob/main/research_papers/Quaternion_Compression.pdf" target="_blank" rel="noopener">Quaternion Compression (PDF)</a>
+                <a href="https://biochainai.github.io/Ebayednoob/Pages/Hyperbolic%20Lexicon/explainers/shdccp.html" target="_blank" rel="noopener">Implementation status: three layers, eight layouts</a>
+                <p class="module-sources-note">TTP is cited as BioChain AI design notes (Hoard 2026g); no standalone TTP specification is published in these repositories yet, and no Falcon or CRC32 code exists. Both calculators here are illustrative.</p>
+            </aside>
         </section>
 
         <!-- MODULE 07: INTERACTIVE SHD-CCP F.A.Q. HUB -->
@@ -739,62 +881,74 @@
             </div>
 
             <div id="faq-accordion-container" class="space-y-3"></div>
+
+            <aside class="module-sources" aria-label="Module 07 sources and specs">
+                <span class="module-sources-label">Sources &amp; specs</span>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/00_fifteen_lemmas.md" target="_blank" rel="noopener">RFC 00 · The Fifteen Lemmas</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/formal/lean4" target="_blank" rel="noopener">Lean 4 formalization</a>
+                <a href="manual/">SHD-CCP Manual</a>
+                <a href="manual/glossary.html">Glossary</a>
+            </aside>
         </section>
 
         <!-- MODULE 08: MINIMIZED-BY-DEFAULT COLLAPSIBLE LLM SYSTEM PROMPT & GITHUB LOADER -->
         <section id="mod-prompts" class="glass-card rounded-3xl overflow-hidden border border-purple-500/30">
             <!-- Collapsible Header Bar -->
-            <button onclick="togglePromptModule()" aria-expanded="false" aria-controls="prompt-module-body" class="w-full p-6 sm:p-8 flex items-center justify-between text-left hover:bg-slate-900/40 transition cursor-pointer">
+            <button onclick="togglePromptModule()" aria-expanded="false" aria-controls="prompt-module-body" class="w-full p-6 sm:p-8 flex items-center justify-between gap-3 text-left hover:bg-slate-900/40 transition cursor-pointer">
                 <div class="space-y-1">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-mono uppercase tracking-wider text-purple-400">Module 08 • LLM Protocol Bootloader & GitHub Markdown Sync</span>
                         <span id="prompt-collapse-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Minimized by Default • Click to Expand</span>
                     </div>
                     <h2 class="text-lg sm:text-2xl font-bold text-white">LLM System Prompts for Teaching SHD-CCP & GitHub Repository Folder Loader</h2>
                 </div>
-                <span id="prompt-chevron" class="text-2xl text-purple-400 font-mono transition-transform duration-200">[+]</span>
+                <span id="prompt-chevron" class="shrink-0 whitespace-nowrap text-2xl text-purple-400 font-mono transition-transform duration-200">[+]</span>
             </button>
 
-            <!-- Collapsible Body (Hidden by default!) -->
+            <!-- Collapsible body: hidden until expanded; the first expansion lists the prompts -->
             <div id="prompt-module-body" class="hidden border-t border-slate-800 p-6 sm:p-8 space-y-6 bg-slate-950/60">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Left Column: Built-in Markdown Prompt Selector + GitHub Folder Scanner -->
+                    <!-- Left: prompt picker and folder scanner -->
                     <div class="lg:col-span-5 space-y-4">
                         <div class="glass-sub p-4 rounded-2xl space-y-3">
-                            <label for="builtin-prompt-select" class="text-xs font-mono text-purple-300 block">1. SELECT BUILT-IN SHD-CCP MARKDOWN PROMPT (.md)</label>
-                            <select id="builtin-prompt-select" aria-label="Markdown prompt" onchange="selectBuiltinPrompt()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono">
-                                <option value="01_shd_ccp_core_bootloader.md">01_shd_ccp_core_bootloader.md (Core 64-Bit Cube)</option>
-                                <option value="02_pseudo_fpga_form_modes.md">02_pseudo_fpga_form_modes.md (Form ID 0..15 LUT)</option>
-                                <option value="03_toroidal_markov_pump.md">03_toroidal_markov_pump.md (Toroidal & Spinor Math)</option>
-                                <option value="04_cymatic_cascade_tqf.md">04_cymatic_cascade_tqf.md (Micro-Meso-Macro Cascade)</option>
-                                <option value="05_master_shd_ccp_protocol_bundle.md">05_master_shd_ccp_protocol_bundle.md (Full Spec)</option>
+                            <label for="prompt-select" class="text-xs font-mono text-purple-300 block">1. SELECT AN SHD-CCP MARKDOWN PROMPT (.md)</label>
+                            <select id="prompt-select" onchange="selectPrompt()" disabled class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono">
+                                <option value="">Expand this module to load the prompts</option>
                             </select>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">Use <code class="text-purple-300">05_master_shd_ccp_protocol_bundle.md</code> on its own, or <code class="text-purple-300">01</code> plus one topic prompt. Every prompt separates the draft specification from this guide’s teaching model. <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/README.md" target="_blank" rel="noopener" class="text-purple-300 underline underline-offset-4">How to use these prompts</a></p>
                         </div>
 
                         <div class="glass-sub p-4 rounded-2xl space-y-3">
                             <label for="github-folder-url" class="text-xs font-mono text-cyan-300 block">2. GITHUB REPOSITORY FOLDER MARKDOWN SCANNER</label>
-                            <p class="text-[11px] text-slate-400">
-                                Optional: enter a GitHub Contents API folder URL (<code class="text-cyan-300">https://api.github.com/repos/{owner}/{repo}/contents/{folder}</code>), or any HTTPS URL or path on this site that returns a JSON list of <code class="text-cyan-300">{name, download_url}</code> entries, to list more `.md` prompts. With no URL, the five built-in prompts stay selected:
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Lists the <code class="text-cyan-300">.md</code> files in a GitHub folder through the Contents API. If GitHub cannot be reached, the guide falls back to this site’s copy of <code class="text-cyan-300">prompts/</code>. To load other prompts, paste another Contents API folder URL, or a URL on this site that returns a JSON list of <code class="text-cyan-300">{name, download_url}</code> entries.
                             </p>
                             <div class="flex gap-2">
-                                <input id="github-folder-url" aria-label="GitHub Contents API folder URL" type="text" value="" placeholder="https://api.github.com/repos/{owner}/{repo}/contents/{folder}" class="flex-1 bg-slate-900 text-xs font-mono text-slate-200 border border-slate-700 rounded-xl px-3 py-2">
-                                <button onclick="scanGithubPromptsFolder()" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono cursor-pointer">Scan</button>
+                                <input id="github-folder-url" type="url" value="https://api.github.com/repos/BioChainAI/SHD-CCP/contents/prompts" spellcheck="false" class="flex-1 min-w-0 bg-slate-900 text-xs font-mono text-slate-200 border border-slate-700 rounded-xl px-3 py-2">
+                                <button type="button" onclick="scanGithubPromptsFolder()" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono cursor-pointer">Scan</button>
                             </div>
-                            <div role="status" id="github-scan-status" class="text-[11px] font-mono text-slate-400">Ready. Five built-in prompts are available without a network request.</div>
+                            <div role="status" id="github-scan-status" class="text-[11px] font-mono text-slate-400">Prompts load from GitHub when this module is first expanded.</div>
                         </div>
                     </div>
 
-                    <!-- Right Column: Live Markdown Prompt Viewer & Copy Box -->
+                    <!-- Right: live Markdown viewer -->
                     <div class="lg:col-span-7 glass-sub p-4 rounded-2xl flex flex-col justify-between space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <span id="active-prompt-filename" class="text-xs font-mono text-purple-300 font-bold">prompts/01_shd_ccp_core_bootloader.md</span>
-                            <button onclick="copyActivePrompt()" id="copy-prompt-btn" class="px-3 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-mono cursor-pointer">
-                                📋 Copy Markdown Prompt
-                            </button>
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                            <span id="active-prompt-filename" class="text-xs font-mono text-purple-300 font-bold">prompts/</span>
+                            <div class="flex flex-wrap gap-2">
+                                <a id="view-prompt-github" href="https://github.com/BioChainAI/SHD-CCP/tree/main/prompts" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono">View on GitHub ↗</a>
+                                <button type="button" onclick="copyActivePrompt()" id="copy-prompt-btn" class="px-3 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-mono cursor-pointer">📋 Copy Raw Prompt</button>
+                            </div>
                         </div>
-                        <textarea id="prompt-markdown-viewer" aria-label="Selected Markdown prompt" rows="12" readonly spellcheck="false" class="w-full bg-black/60 text-slate-200 font-mono text-xs p-4 rounded-xl border border-slate-800 focus:outline-none leading-relaxed"></textarea>
+                        <textarea id="prompt-markdown-viewer" aria-label="Selected Markdown prompt" rows="14" readonly spellcheck="false" class="w-full bg-black/60 text-slate-200 font-mono text-xs p-4 rounded-xl border border-slate-800 focus:outline-none leading-relaxed"></textarea>
                     </div>
                 </div>
+
+                <aside class="module-sources" aria-label="Module 08 sources and specs">
+                    <span class="module-sources-label">Sources &amp; specs</span>
+                    <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/prompts" target="_blank" rel="noopener">prompts/ on GitHub</a>
+                    <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/prompts/README.md" target="_blank" rel="noopener">Prompt pack README</a>
+                </aside>
             </div>
         </section>
 
@@ -954,6 +1108,50 @@
             </details>
         </main>
 
+        <footer id="site-footer" class="eco-footer mt-12 pt-8 pb-4" aria-label="BioChain AI ecosystem links">
+            <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-left">
+                <section aria-labelledby="footer-shdccp">
+                    <h2 id="footer-shdccp">SHD-CCP</h2>
+                    <ul>
+                        <li><a href="https://github.com/BioChainAI/SHD-CCP">Source code</a></li>
+                        <li><a href="https://github.com/BioChainAI/SHD-CCP/issues">Issues</a></li>
+                        <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs">Specifications (RFCs 00–06)</a></li>
+                        <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology">Kernel Ontology</a></li>
+                        <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/prompts">LLM system prompts</a></li>
+                        <li><a href="manual/">SHD-CCP Manual</a></li>
+                    </ul>
+                </section>
+                <section aria-labelledby="footer-protocol">
+                    <h2 id="footer-protocol">Protocol &amp; research</h2>
+                    <ul>
+                        <li><a href="https://github.com/BioChainAI/SHD-CCP-core">SHD-CCP-core (tile codecs, RFC 07)</a></li>
+                        <li><a href="https://github.com/BioChainAI/Geometric-Labs/tree/main/Research_IDE/papers">Geometric Labs papers (PDF)</a></li>
+                        <li><a href="https://biochainai.github.io/Geometric-Labs/research-ide/index.html">Geometric Labs Research IDE</a></li>
+                        <li><a href="https://github.com/BioChainAI/Geometric-Labs">Geometric Labs source</a></li>
+                    </ul>
+                </section>
+                <section aria-labelledby="footer-learn">
+                    <h2 id="footer-learn">Learn &amp; simulate</h2>
+                    <ul>
+                        <li><a href="genesis/">Genesis packet visualizer</a></li>
+                        <li><a href="Geometric_Engine/Geometric_Engine_Tutorial.html">Geometric Engine tutorial</a></li>
+                        <li><a href="https://biochainai.github.io/Owl-Academy/">Owl Academy</a></li>
+                        <li><a href="https://biochainai.github.io/Ebayednoob/">Simulation library</a></li>
+                    </ul>
+                </section>
+                <section aria-labelledby="footer-platform">
+                    <h2 id="footer-platform">Platform</h2>
+                    <ul>
+                        <li><a href="https://biochainai.github.io/BioChain-AI/">BioChain AI</a></li>
+                        <li><a href="https://github.com/BioChainAI/BioChain-AI">BioChain AI source</a></li>
+                        <li><a href="https://github.com/BioChainAI/Owl-Academy">Owl Academy source</a></li>
+                        <li><a href="https://github.com/BioChainAI/Ebayednoob">Simulation library source</a></li>
+                    </ul>
+                </section>
+            </div>
+            <p class="eco-footer-note">The interactive models on this page illustrate the proposed SHD-CCP design. Draft RFC 01 is the source of truth for the 64-bit tile. Site code is MIT-licensed.</p>
+        </footer>
+
     </div>
 
     <script defer src="assets/site-session.js"></script>
@@ -1013,8 +1211,10 @@
             notificationBar.textContent = message;
             notificationBar.style.backgroundColor = isError ? '#9B2C2C' : '#0d4b4b';
             notificationBar.style.color = isError ? '#FED7D7' : '#adefff';
+            notificationBar.style.visibility = 'visible';
             notificationBar.style.bottom = '20px';
             setTimeout(() => {
+                notificationBar.style.visibility = 'hidden';
                 notificationBar.style.bottom = '-100px';
             }, 3000);
         }

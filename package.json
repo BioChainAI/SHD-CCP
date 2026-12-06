@@ -2,11 +2,12 @@
   "name": "shd-ccp-site",
   "private": true,
   "scripts": {
-    "build": "python3 manual/build.py && tailwindcss -i assets/tailwind.input.css -o assets/tailwind.css --minify && node scripts/copy-three.cjs",
+    "build": "python3 manual/build.py && tailwindcss -i assets/tailwind.input.css -o assets/tailwind.css --minify && node scripts/copy-vendor.cjs",
     "test": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
+    "katex": "0.19.1",
     "tailwindcss": "3.4.17",
     "three": "0.128.0"
   }
