@@ -85,6 +85,8 @@ Form 0xF is the escape hatch. All 16 Form values are already claimed by some con
 
 ## Open questions
 
+Questions 2, 3 and 5 are about sharing streams between readings. [`stream_interop.md`](stream_interop.md) proposes the dual-parity Carrier envelope for that.
+
 1. **Where the Form ID nibble sits.** This registry puts it at 60–63. RFC 01 (draft) uses 36–39, and the SHD-CCP-core / Geometric-Labs `tile_codec.py` uses 40–43. The mode table depends only on the Form ID value, so it holds whichever position wins. The default kernels are written for 60–63 and would be re-laid out if 40–43 is chosen.
 2. **RFC 07 `shdccp/2` packets** put form = 9 in bits 60–63, which reads as Mode III. RFC 07 §14 already says a stream packet is not a tile. This proposal treats a `shdccp/2` stream as Mode V at the stream level: the stream's kind tells the reader not to apply the tile modes to its words.
 3. **Owl Academy** (`BIOMESH_SYSTEM.md`, "FORM split") reads the same nibble another way: bit 3 clear is geometry (0 point, 1–5 the five Platonic solids, 6 hypercube, 7 E8) and bit 3 set is a gate (8 HALT, 9 SEED, 10 ROT, 11 XFOLD, 12 MIRROR, 13 SPLIT, 14 MERGE, 15 LINK). There a Form value names one solid as a shape to draw. Here a solid names a whole mode, a range of Forms. The two readings cannot share a stream, so Owl's Mind's Eye words should be declared by stream kind, like `shdccp/2`, and the claim recorded with the other consumer claims.
