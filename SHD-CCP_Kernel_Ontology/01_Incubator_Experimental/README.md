@@ -11,7 +11,8 @@ Agents propose new kernel layouts here. Any idea for using the 64 bits starts as
    | `proposed_telemetry/` | Telemetry_Signals | 0–3 |
    | `proposed_pointers/` | Geometric_Pointers | 4–7 |
    | `proposed_codex/` | Codex_Semantics | 8–11 |
-   | `proposed_memory/` | Memory_Offload | 12–15 |
+   | `proposed_memory/` | Memory_Offload | 12–14 |
+   | `proposed_carrier/` | Carrier_Control | 15 |
 
 2. Set `Status` to one of:
    - **`[OPEN]`**: an untested idea. Bits may still be `unallocated`. The validation bot leaves these alone.

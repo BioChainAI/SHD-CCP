@@ -1,0 +1,75 @@
+{
+  "Kernel_Name": "Dodecahedral Engine State",
+  "Form_ID": "0xC",
+  "Domain": "Memory_Offload",
+  "Status": "[HEURISTIC]",
+  "Dependencies": [],
+  "Description": "Default kernel of Mode IV (Memory, dodecahedron). A snapshot of the twelve RFC 04 memory engines, one 5-bit state code per engine, one engine per pentagonal face: 12 faces x 5 edges = 60 bits. The meaning of the 32 state codes and which quadruples form parity groups are still open in RFC 04. Note: RFC 04 places the engines on a cuboctahedral shell. The 12 face centres of a dodecahedron are the vertices of an icosahedron, not a cuboctahedron, so this mode agrees with RFC 04 on the count of 12 but not yet on the geometry.",
+  "Bit_Allocation": {
+    "00_04": {
+      "name": "Face_01_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 1 (engine 1)"
+    },
+    "05_09": {
+      "name": "Face_02_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 2 (engine 2)"
+    },
+    "10_14": {
+      "name": "Face_03_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 3 (engine 3)"
+    },
+    "15_19": {
+      "name": "Face_04_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 4 (engine 4)"
+    },
+    "20_24": {
+      "name": "Face_05_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 5 (engine 5)"
+    },
+    "25_29": {
+      "name": "Face_06_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 6 (engine 6)"
+    },
+    "30_34": {
+      "name": "Face_07_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 7 (engine 7)"
+    },
+    "35_39": {
+      "name": "Face_08_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 8 (engine 8)"
+    },
+    "40_44": {
+      "name": "Face_09_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 9 (engine 9)"
+    },
+    "45_49": {
+      "name": "Face_10_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 10 (engine 10)"
+    },
+    "50_54": {
+      "name": "Face_11_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 11 (engine 11)"
+    },
+    "55_59": {
+      "name": "Face_12_State",
+      "type": "uint5",
+      "geometry": "Pentagonal face 12 (engine 12)"
+    },
+    "60_63": {
+      "name": "Form_ID_Header",
+      "type": "multiplexer",
+      "geometry": "Shape Pointer"
+    }
+  }
+}

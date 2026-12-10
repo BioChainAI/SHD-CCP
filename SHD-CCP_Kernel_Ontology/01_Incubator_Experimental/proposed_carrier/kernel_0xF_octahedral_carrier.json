@@ -1,0 +1,35 @@
+{
+  "Kernel_Name": "Octahedral Carrier",
+  "Form_ID": "0xF",
+  "Domain": "Carrier_Control",
+  "Status": "[HEURISTIC]",
+  "Dependencies": [],
+  "Description": "Default kernel of Mode V (Carrier, octahedron), the escape form. It carries 32 bits for a namespace that has no Form ID of its own. Kind selects the namespace from a registry kept above the word (for example a record kind such as LVOCAB/1). Frame marks multi-word records: 0 single, 1 first, 2 middle, 3 last. Sequence orders the words of one record or stream. The octahedron is the dual of the cube: where Mode II names a place, Mode V moves data between places.",
+  "Bit_Allocation": {
+    "00_31": {
+      "name": "Carried_Payload",
+      "type": "uint32",
+      "geometry": "Cargo"
+    },
+    "32_47": {
+      "name": "Sequence",
+      "type": "uint16",
+      "geometry": "Position along the path"
+    },
+    "48_57": {
+      "name": "Kind",
+      "type": "uint10",
+      "geometry": "Namespace selector, registry above the word"
+    },
+    "58_59": {
+      "name": "Frame",
+      "type": "uint2",
+      "geometry": "0 single, 1 first, 2 middle, 3 last"
+    },
+    "60_63": {
+      "name": "Form_ID_Header",
+      "type": "multiplexer",
+      "geometry": "Shape Pointer"
+    }
+  }
+}

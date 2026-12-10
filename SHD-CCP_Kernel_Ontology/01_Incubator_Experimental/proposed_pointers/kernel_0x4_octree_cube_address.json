@@ -1,0 +1,35 @@
+{
+  "Kernel_Name": "Octree Cube Address",
+  "Form_ID": "0x4",
+  "Domain": "Geometric_Pointers",
+  "Status": "[HEURISTIC]",
+  "Dependencies": [],
+  "Description": "Default kernel of Mode II (Address, cube). A cell in a cubic lattice: three unsigned 18-bit axis coordinates plus a 6-bit octree level. At level L only the top L bits of each coordinate are significant, the rest MUST be zero, so one word can name a cell from the whole space (L = 0) down to a unit voxel (L = 18). Levels 19..63 are reserved. The cube is the only Platonic solid that tiles space, and halving it gives 8 cubes, which is the octree.",
+  "Bit_Allocation": {
+    "00_17": {
+      "name": "X",
+      "type": "uint18",
+      "geometry": "Cube axis x"
+    },
+    "18_35": {
+      "name": "Y",
+      "type": "uint18",
+      "geometry": "Cube axis y"
+    },
+    "36_53": {
+      "name": "Z",
+      "type": "uint18",
+      "geometry": "Cube axis z"
+    },
+    "54_59": {
+      "name": "Octree_Level",
+      "type": "uint6",
+      "geometry": "Subdivision depth, 0 = whole space"
+    },
+    "60_63": {
+      "name": "Form_ID_Header",
+      "type": "multiplexer",
+      "geometry": "Shape Pointer"
+    }
+  }
+}
