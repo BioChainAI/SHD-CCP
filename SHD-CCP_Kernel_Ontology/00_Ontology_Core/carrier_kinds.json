@@ -1,0 +1,12 @@
+{
+  "name": "SHD-CCP Carrier Kind registry",
+  "version": "0.1.0",
+  "spec": "stream_interop.md",
+  "note": "Kind is the 10-bit field of the Mode V Octahedral Carrier (Form 0xF, bits 48-57). It names how the words of a segment are read. 0 and 1023 are reserved.",
+  "kinds": {
+    "1": { "name": "FIVE_MODES_TILES", "body": "words", "row_parity": false, "reader": "five canonical modes (mode = form == 0xF ? 5 : (form >> 2) + 1)" },
+    "2": { "name": "SHDCCP2_STREAM",   "body": "bytes", "row_parity": false, "reader": "RFC 07 shdccp/2 framed stream: packet, 32-bit residual length, residual; carried as binary, re-hexed canonically (packet upper case, rest lower case)" },
+    "3": { "name": "BLACKWELL_WORDS",  "body": "words", "row_parity": true,  "reader": "Blackwell words, every word even parity over 64 bits (shdccp/2 packets, Owl Mind's Eye seeds and FORM-split codex words)" },
+    "4": { "name": "LEXICON2_TEXT",    "body": "bytes", "row_parity": false, "reader": "Owl Academy LEXICON/2 text, UTF-8 (Lexicon Explorer)" }
+  }
+}

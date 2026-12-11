@@ -58,6 +58,20 @@ Kernel files are JSON (YAML is also accepted) and are named `kernel_0x<F>_<snake
 
 The full schema is in [`00_Ontology_Core/base_64bit_tile.json`](00_Ontology_Core/base_64bit_tile.json).
 
+## The five canonical modes
+
+Each domain is one of five modes, one per Platonic solid, and each mode has a default kernel that every conformant system must read. See [`00_Ontology_Core/five_canonical_modes.md`](00_Ontology_Core/five_canonical_modes.md).
+
+| Mode | Solid | Domain | Forms | Default kernel |
+| :--- | :--- | :--- | :--- | :--- |
+| I Signal | Tetrahedron | Telemetry_Signals | 0x0–0x3 | 0x1 Tetrahedral Signal |
+| II Address | Cube | Geometric_Pointers | 0x4–0x7 | 0x4 Octree Cube Address |
+| III Meaning | Icosahedron | Codex_Semantics | 0x8–0xB | 0x8 Holographic Triplet Concept Vector |
+| IV Memory | Dodecahedron | Memory_Offload | 0xC–0xE | 0xC Dodecahedral Engine State |
+| V Carrier | Octahedron | Carrier_Control | 0xF | 0xF Octahedral Carrier |
+
+`mode = (form == 0xF) ? 5 : (form >> 2) + 1`. The reference codec is [`Agent_Tooling/modes.py`](Agent_Tooling/modes.py).
+
 ## What [PROVEN] requires
 
 `certification_bot.py` promotes a kernel only when:
@@ -74,10 +88,10 @@ It then locks the layout by storing the SHA-256 of `Bit_Allocation`. The linter 
 | :--- | :--- |
 | Certified kernels | **0**. Nothing can be certified yet, because the three domain suites are still pending and the 15 Lemmas are not yet formalized in Lean. |
 | Under validation | `kernel_0x8_holographic_triplet_concept_vector`: `[COMPUTED]` |
-| Incubator | 7 `[OPEN]` stubs for the kernels named in the architecture: 0x0, 0x1, 0x3, 0x4, 0x6, 0x8 geodesic icosahedron, 0xC |
+| Incubator | 7 `[OPEN]` stubs for the kernels named in the architecture: 0x0, 0x1, 0x3, 0x4, 0x6, 0x8 geodesic icosahedron, 0xC; and 4 `[HEURISTIC]` default-mode kernels: 0x1 Tetrahedral Signal, 0x4 Octree Cube Address, 0xC Dodecahedral Engine State, 0xF Octahedral Carrier |
 
 ## Open decision: Form ID position
 
-This registry puts the Form ID header at **bits 60–63**, as the kernel architecture specifies. The draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) and the golden vectors, taken from the Geometric Engine tutorial, put it at **bits 36–39**, with the South Halo at 56–63. Those placements overlap the header. One convention has to win, and then the other side must be updated. The header position is a single setting, `header.bits` in `base_64bit_tile.json`.
+This registry puts the Form ID header at **bits 60–63**, as the kernel architecture specifies. The draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) and the golden vectors, taken from the Geometric Engine tutorial, put it at **bits 36–39**, with the South Halo at 56–63. Those placements overlap the header. The SHD-CCP-core / Geometric-Labs `tile_codec.py` uses **bits 40–43**. One convention has to win, and then the other side must be updated. The five modes depend only on the Form ID value, so they hold whichever position wins. The header position is a single setting, `header.bits` in `base_64bit_tile.json`.
 
 The `shdccp/2` stream packet also carries a 4-bit value at bits 60–63, always 9, but it is neither a kernel of this registry nor an RFC 01 tile. It is specified by RFC 07 in [BioChainAI/SHD-CCP-core](https://github.com/BioChainAI/SHD-CCP-core), and [RFC 07 section 14](https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md#14-identifiers-that-cannot-be-read-as-one-another-non-normative) explains why these 64-bit words cannot be read as one another.

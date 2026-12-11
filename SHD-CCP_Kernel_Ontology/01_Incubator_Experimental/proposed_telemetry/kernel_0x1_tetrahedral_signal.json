@@ -1,0 +1,35 @@
+{
+  "Kernel_Name": "Tetrahedral Signal",
+  "Form_ID": "0x1",
+  "Domain": "Telemetry_Signals",
+  "Status": "[HEURISTIC]",
+  "Dependencies": [],
+  "Description": "Default kernel of Mode I (Signal, tetrahedron). One Hurwitz quaternion stored as doubled coordinates 2q = (a, b, c, d), each a signed 15-bit integer. a, b, c, d must be all even (Lipschitz point) or all odd (half-integer point); any other word is invalid. The 24 Hurwitz units form the binary tetrahedral group 2T, which is why the tetrahedron owns this mode. Range per doubled coordinate: -16384..16383.",
+  "Bit_Allocation": {
+    "00_14": {
+      "name": "D_k",
+      "type": "int15",
+      "geometry": "Vertex 4 (k axis), doubled"
+    },
+    "15_29": {
+      "name": "C_j",
+      "type": "int15",
+      "geometry": "Vertex 3 (j axis), doubled"
+    },
+    "30_44": {
+      "name": "B_i",
+      "type": "int15",
+      "geometry": "Vertex 2 (i axis), doubled"
+    },
+    "45_59": {
+      "name": "A_w",
+      "type": "int15",
+      "geometry": "Vertex 1 (real axis), doubled"
+    },
+    "60_63": {
+      "name": "Form_ID_Header",
+      "type": "multiplexer",
+      "geometry": "Shape Pointer"
+    }
+  }
+}
