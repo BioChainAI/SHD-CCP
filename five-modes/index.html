@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHD-CCP — The Five Platonic Modes &amp; Dual-Parity Explorer</title>
+<meta name="description" content="Interactive explorer for the five canonical SHD-CCP modes (Signal, Address, Meaning, Memory, Carrier), their mathematics, the dual-parity Carrier envelope, a kernel-to-memory data tracer and use cases.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/five-modes.css">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/auto-render.min.js"></script>
+<script defer src="../assets/vendor/three.min.js"></script>
+<script defer src="../assets/vendor/OrbitControls.js"></script>
+<script defer src="assets/codec.js"></script>
+<script defer src="assets/use-cases.js"></script>
+<script defer src="assets/five-modes.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <p class="crumbs"><a href="../">SHD-CCP</a> / <a href="../manual/">Manual</a> / Five modes</p>
+  <h1>The Five Platonic Modes</h1>
+  <p class="lede">Every SHD-CCP 64-bit word belongs to exactly one of five modes, one per Platonic solid. The 4-bit Form ID decides the mode before a reader knows the layout. Explore the solids, the mathematics behind them, the dual-parity envelope that lets different readings share one stream, and trace a word from its kernel to a memory register.</p>
+  <p class="status-note"><strong>Status:</strong> proposal (<code>base_64bit_tile.json</code> v0.2.0). The mode table is a <code>[DEFINED]</code> convention; four of the five default kernels are <code>[HEURISTIC]</code>. The memory map in the tracer is this page’s teaching model, not part of the spec.</p>
+  <nav class="toc" aria-label="Page sections">
+    <a href="#modes">1 · Modes</a>
+    <a href="#math">2 · Mathematics</a>
+    <a href="#workbench">3 · Kernel workbench</a>
+    <a href="#envelope">4 · Dual-parity envelope</a>
+    <a href="#tracer">5 · Data tracer</a>
+    <a href="#usecases">6 · Use cases</a>
+    <a href="#open">7 · Open questions</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- 1 · MODES ------------------------------------------------------------ -->
+<section id="modes" class="panel">
+  <h2><span class="num">1</span> The five modes</h2>
+  <p>Pick a mode to see its solid, its dual and its default kernel. Dual solids swap vertices and faces, and the modes pair up the same way: <em>Address ↔ Carrier</em> (place and movement), <em>Meaning ↔ Memory</em> (what a thing means and keeping it). <em>Signal</em> is self-dual: a measurement is its own reading.</p>
+  <div class="mode-tabs" role="tablist" aria-label="Modes" id="mode-tabs"></div>
+  <div class="modes-grid">
+    <div class="viewer-wrap">
+      <div id="solid-canvas" class="solid-canvas" role="img" aria-label="Rotating Platonic solid for the selected mode"></div>
+      <div class="viewer-controls">
+        <label><input type="checkbox" id="show-dual"> Show dual (vertices at face centres)</label>
+        <label><input type="checkbox" id="spin" checked> Rotate</label>
+        <label><input type="checkbox" id="show-verts" checked> Mark vertices</label>
+      </div>
+      <p class="hint">Drag to orbit, scroll to zoom. In Memory mode the twelve faces are coloured by the engine states from the workbench; in Signal mode the solid is turned by the workbench quaternion.</p>
+    </div>
+    <div id="mode-detail" class="mode-detail" aria-live="polite"></div>
+  </div>
+
+  <h3>Form ID → mode decoder</h3>
+  <p>All sixteen Form values, coloured by mode. Click one to see the rule work. Decoding takes one comparison and one shift:</p>
+  <div class="formula">$$\text{mode}(f)=\begin{cases}5 & f = \texttt{0xF}\\ \lfloor f/4 \rfloor + 1 & \text{otherwise}\end{cases}$$</div>
+  <div id="form-grid" class="form-grid" aria-label="Form ID values 0 to 15"></div>
+  <p id="form-explain" class="form-explain mono" aria-live="polite"></p>
+</section>
+
+<!-- 2 · MATHEMATICS ------------------------------------------------------ -->
+<section id="math" class="panel">
+  <h2><span class="num">2</span> The mathematics</h2>
+
+  <div class="math-grid">
+  <article class="card">
+    <h3>Why exactly five</h3>
+    <p>A regular solid $\{p,q\}$ has $q$ regular $p$-gons at each vertex. The angles at a vertex must sum to less than $2\pi$:</p>
+    <p class="formula">$$q\left(\pi-\frac{2\pi}{p}\right)<2\pi \iff (p-2)(q-2)<4$$</p>
+    <p>With $p,q\ge 3$ this has five solutions, so the mode set is closed. New kinds of data become kernels inside a mode, or Kinds inside Mode V.</p>
+    <div class="schlafli">
+      <label>p (sides per face) <input type="number" id="sch-p" min="3" max="8" value="4"></label>
+      <label>q (faces per vertex) <input type="number" id="sch-q" min="3" max="8" value="3"></label>
+      <output id="sch-out" class="mono"></output>
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>Counting V, E, F</h3>
+    <p>Each face has $p$ edges and each edge touches two faces: $pF = 2E$. Each vertex has $q$ edges and each edge has two ends: $qV = 2E$. With Euler’s formula $V-E+F=2$:</p>
+    <p class="formula">$$E=\frac{2pq}{4-(p-2)(q-2)},\quad V=\frac{2E}{q},\quad F=\frac{2E}{p}$$</p>
+    <table class="vef-table" id="vef-table"><thead><tr><th>Mode</th><th>$\{p,q\}$</th><th>V</th><th>E</th><th>F</th><th>$V-E+F$</th><th>Dual</th></tr></thead><tbody></tbody></table>
+  </article>
+
+  <article class="card">
+    <h3>Duality pairs the modes</h3>
+    <p>The dual of $\{p,q\}$ is $\{q,p\}$: put a vertex at each face centre. Vertices and faces swap, edges stay:</p>
+    <p class="formula">$$(V,E,F)\;\longleftrightarrow\;(F,E,V)$$</p>
+    <ul>
+      <li><strong>Cube $\{4,3\}$ ↔ octahedron $\{3,4\}$:</strong> Address ↔ Carrier. The cube is the only Platonic solid that tiles space, so it holds the lattice address; halving a cube gives $2^3=8$ cubes, the octree.</li>
+      <li><strong>Icosahedron $\{3,5\}$ ↔ dodecahedron $\{5,3\}$:</strong> Meaning ↔ Memory. The dodecahedron’s 12 pentagons give $12\times 5=60$, exactly the payload width.</li>
+      <li><strong>Tetrahedron $\{3,3\}$</strong> is its own dual: Signal.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h3>The word: header + 60-bit payload</h3>
+    <p>Every kernel puts its Form ID at bits 60–63 and uses the other 60 bits as it likes. A field of width $w$ at offset $\ell$ is written and read as</p>
+    <p class="formula">$$W \mathrel{|}= (v \mathbin{\&} (2^w-1)) \ll \ell,\qquad v = (W \gg \ell)\mathbin{\&}(2^w-1)$$</p>
+    <p>Signed fields (<code>int15</code>) use two’s complement: if the top bit of $v$ is set, $v \leftarrow v-2^w$. The five default payloads all sum to 60:</p>
+    <p class="formula">$$4\cdot 15 = 18\cdot 3+6 = 3\cdot 16+12 = 12\cdot 5 = 2+10+16+32 = 60$$</p>
+  </article>
+
+  <article class="card">
+    <h3>I · Signal: Hurwitz quaternions</h3>
+    <p>The Hurwitz order is the set of quaternions whose coordinates are all integers or all half-integers:</p>
+    <p class="formula">$$\mathcal H=\{a+bi+cj+dk : a,b,c,d\in\mathbb Z \text{ or } a,b,c,d\in\mathbb Z+\tfrac12\}$$</p>
+    <p>Storing $2q=(A,B,C,D)$ makes every coordinate an integer, and the membership test becomes a parity rule: $A\equiv B\equiv C\equiv D \pmod 2$. Its 24 units, $\pm1,\pm i,\pm j,\pm k$ and $\tfrac12(\pm1\pm i\pm j\pm k)$, form the binary tetrahedral group $2T$, which is why the tetrahedron owns this layout. The norm is exact in integers:</p>
+    <p class="formula">$$N(q)=\frac{A^2+B^2+C^2+D^2}{4}$$</p>
+    <p>$\mathcal H$ is closed under multiplication, so the product of two valid Signal words is again a Hurwitz quaternion (range permitting). Each <code>int15</code> holds $-16384\ldots16383$, so $q$’s coordinates span $-8192\ldots8191.5$.</p>
+  </article>
+
+  <article class="card">
+    <h3>II · Address: the octree</h3>
+    <p>X, Y and Z are 18-bit coordinates in a $2^{18}$-cube. At level $L$ only the top $L$ bits count, so the low bits must be zero:</p>
+    <p class="formula">$$X \bmod 2^{18-L} = Y \bmod 2^{18-L} = Z \bmod 2^{18-L} = 0$$</p>
+    <p>Level $L$ divides space into $8^L$ cells of side $2^{18-L}$. The cell index is $(X,Y,Z)\gg(18-L)$. Level 0 is the whole space and level 18 a unit voxel, so the number of valid Address words is</p>
+    <p class="formula">$$\sum_{L=0}^{18} 8^L=\frac{8^{19}-1}{7}\approx 2^{54}$$</p>
+  </article>
+
+  <article class="card">
+    <h3>III · Meaning: the holographic triplet</h3>
+    <p>Three 16-bit quanta, signifier, signified and context, plus a 12-bit <code>ECC_Metric_Tensor</code> residual. The kernel is already <code>[COMPUTED]</code> (layout integrity and 1000 random round trips pass). Payload efficiency is</p>
+    <p class="formula">$$\eta=\frac{3\cdot 16}{64}=0.75$$</p>
+    <p>The icosahedron’s 20 faces and 12 vertices dualise into Memory’s 12 faces: a concept, once kept, becomes engine state.</p>
+  </article>
+
+  <article class="card">
+    <h3>IV · Memory: twelve faces × five bits</h3>
+    <p>One <code>uint5</code> per pentagonal face, one per RFC 04 memory engine: $32$ states each, $32^{12}=2^{60}$ joint states. Face $n$ sits at bits $5(n-1)\ldots5n-1$:</p>
+    <p class="formula">$$s_n=(W\gg 5(n-1))\mathbin{\&}31$$</p>
+    <p>Two snapshots compare face by face with one XOR: the non-zero 5-bit groups of $W_1\oplus W_2$ are the engines that changed. The meaning of the 32 codes is still open in RFC 04.</p>
+  </article>
+
+  <article class="card">
+    <h3>V · Carrier: the escape form</h3>
+    <p>All 16 Form values are already claimed somewhere, so new kinds of data get a 10-bit <em>Kind</em> from a registry kept above the word, not a Form. Frame and Sequence let one record span many words:</p>
+    <p class="formula">$$\underbrace{\texttt{F}}_{60\text{–}63}\;\underbrace{\text{Frame}}_{2}\;\underbrace{\text{Kind}}_{10}\;\underbrace{\text{Sequence}}_{16}\;\underbrace{\text{Payload}}_{32}$$</p>
+    <p>Kinds 0 and 1023 are reserved, leaving 1022 namespaces. Sequence wraps after $2^{16}$ words.</p>
+  </article>
+
+  <article class="card wide">
+    <h3>Dual parity: rows × columns</h3>
+    <p>A segment is $H\,B_1\ldots B_n\,T$. The column (longitudinal) parity word and the receiver’s syndrome are</p>
+    <p class="formula">$$T=H\oplus\bigoplus_{j=1}^{n}B_j,\qquad S=H\oplus\bigoplus_{j=1}^{n}B'_j\oplus T'$$</p>
+    <p>Any reader can test $S=0$ without knowing the Kind. That catches every single flipped bit and any odd number of flips in one bit column. Blackwell words (Kind 3) also carry their own even parity, a row check $r_j=\operatorname{popcount}(B'_j)\bmod 2$ that costs no extra bits. Together they form a 2-D parity grid over the body:</p>
+    <ul>
+      <li>one flip in body word $j$, bit $b$ ⇒ exactly one odd row $j$ and $S=2^b$ ⇒ flip it back: <strong>corrected</strong>;</li>
+      <li>two flips in one word ⇒ the row check cancels but $S\neq0$ ⇒ <strong>refused</strong>;</li>
+      <li>a flip in $H$ or $T$ ⇒ $S\neq0$ with no odd row ⇒ <strong>refused</strong> (headers have no parity of their own);</li>
+      <li>segments without row parity ⇒ $S\neq0$ is <strong>detected</strong> but cannot be located.</li>
+    </ul>
+    <p>Over the body this is a product code of two single-parity codes, minimum distance $2\times2=4$: used as the reader does, it corrects any single error and refuses any two. Three flips at three corners of a rectangle look like one flip at the fourth and would be mis-corrected, and $H$ and $T$ sit outside the grid, so the guarantee is for the body only.</p>
+  </article>
+  </div>
+</section>
+
+<!-- 3 · WORKBENCH -------------------------------------------------------- -->
+<section id="workbench" class="panel">
+  <h2><span class="num">3</span> Kernel workbench</h2>
+  <p>Edit the fields of any default kernel and watch the 64-bit word build itself. Or paste a word to decode it by its Form nibble.</p>
+  <div class="mode-tabs" role="tablist" aria-label="Workbench kernel" id="wb-tabs"></div>
+  <div class="wb-grid">
+    <div class="card">
+      <h3 id="wb-kernel-title">Kernel</h3>
+      <p id="wb-kernel-meta" class="meta"></p>
+      <div id="wb-fields" class="wb-fields"></div>
+      <div class="row-buttons">
+        <button type="button" class="btn" id="wb-random">Random valid word</button>
+        <button type="button" class="btn" id="wb-to-tracer">Trace this word →</button>
+        <button type="button" class="btn" id="wb-to-envelope">Add to envelope →</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The word</h3>
+      <div id="wb-bits" class="bit-map" aria-label="64-bit word, bit 63 first"></div>
+      <div id="wb-legend" class="legend"></div>
+      <dl class="word-out">
+        <dt>hex</dt><dd id="wb-hex" class="mono big"></dd>
+        <dt>mode</dt><dd id="wb-mode"></dd>
+        <dt>check</dt><dd id="wb-check"></dd>
+      </dl>
+      <div id="wb-insight" class="insight"></div>
+      <h4>Decode a word</h4>
+      <form id="wb-decode" class="inline-form">
+        <label for="wb-decode-in" class="sr-only">64-bit word in hex</label>
+        <input id="wb-decode-in" class="mono" placeholder="e.g. 4080000400030000" maxlength="20" spellcheck="false">
+        <button class="btn" type="submit">Decode</button>
+      </form>
+      <p id="wb-decode-out" class="decode-out" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · ENVELOPE --------------------------------------------------------- -->
+<section id="envelope" class="panel">
+  <h2><span class="num">4</span> The dual-parity Carrier envelope</h2>
+  <p>Three readings of a 64-bit word are in use (five modes, RFC 07 <code>shdccp/2</code>, Owl’s FORM split), and single words cannot be told apart. So streams are shared side by side in segments, each led by a Mode V Carrier header. Build an envelope, seal it, then click any bit to damage it and watch the reader respond.</p>
+  <div class="env-grid">
+    <div class="card">
+      <h3>Segments</h3>
+      <div id="env-segments" class="env-segments"></div>
+      <div class="row-buttons">
+        <label>Add <select id="env-add-kind">
+          <option value="FIVE_MODES_TILES">1 · FIVE_MODES_TILES</option>
+          <option value="SHDCCP2_STREAM">2 · SHDCCP2_STREAM</option>
+          <option value="BLACKWELL_WORDS">3 · BLACKWELL_WORDS</option>
+          <option value="LEXICON2_TEXT">4 · LEXICON2_TEXT</option>
+        </select></label>
+        <button type="button" class="btn" id="env-add">Add segment</button>
+        <button type="button" class="btn" id="env-reset">Reference mix</button>
+      </div>
+      <p id="env-seal-error" class="error" aria-live="polite"></p>
+      <h3>Inject damage</h3>
+      <div class="row-buttons">
+        <button type="button" class="btn" data-fault="one-blackwell">1 flip · Blackwell body</button>
+        <button type="button" class="btn" data-fault="two-blackwell">2 flips · one Blackwell word</button>
+        <button type="button" class="btn" data-fault="one-other">1 flip · non-Blackwell body</button>
+        <button type="button" class="btn" data-fault="header">1 flip · a header H</button>
+        <button type="button" class="btn" data-fault="column">2 flips · same column</button>
+        <button type="button" class="btn ghost" id="env-heal">Clear damage</button>
+      </div>
+      <div id="env-report" class="env-report" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3>Sealed stream <span id="env-count" class="meta"></span></h3>
+      <p class="hint">Each row is one 64-bit word. Click a bit to flip it in transit. ◆ = flipped, ● = row parity odd. The column-syndrome row shows $S$ for each segment.</p>
+      <div id="env-words" class="env-words"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Parity grid for the Blackwell segment</h3>
+    <p class="hint">Rows are body words, columns are bits 63…0. The odd row and the set bit of the column syndrome cross at the damaged bit.</p>
+    <div id="env-grid" class="parity-grid"></div>
+  </div>
+</section>
+
+<!-- 5 · TRACER ----------------------------------------------------------- -->
+<section id="tracer" class="panel">
+  <h2><span class="num">5</span> Data tracer: kernel → memory register</h2>
+  <p>Follow one word through every step: the kernel’s layout, field-by-field packing in a register, the Form header, validation, sealing in a Carrier envelope, transit (with optional damage), parity check, mode dispatch on the reader, unpacking and the write to a memory bank.</p>
+  <div class="tracer-controls">
+    <label>Word <select id="tr-source"></select></label>
+    <label>Transit <select id="tr-fault">
+      <option value="none">clean link</option>
+      <option value="body">flip 1 bit in the tile</option>
+      <option value="header">flip 1 bit in the header</option>
+    </select></label>
+    <div class="row-buttons">
+      <button type="button" class="btn" id="tr-reset">⟲ Reset</button>
+      <button type="button" class="btn" id="tr-back">◀ Back</button>
+      <button type="button" class="btn primary" id="tr-step">Step ▶</button>
+      <button type="button" class="btn" id="tr-play">▶ Play</button>
+      <label class="speed">Speed <input type="range" id="tr-speed" min="200" max="2000" step="100" value="900"></label>
+    </div>
+  </div>
+  <ol id="tr-pipeline" class="pipeline" aria-label="Pipeline stages"></ol>
+  <div class="tracer-grid">
+    <div class="card">
+      <h3 id="tr-step-title">Ready</h3>
+      <p id="tr-step-counter" class="meta"></p>
+      <div id="tr-step-body" class="step-body" aria-live="polite"></div>
+      <div id="tr-bits" class="bit-map small" aria-label="Register R0, bit 63 first"></div>
+    </div>
+    <div class="card">
+      <h3>Register file</h3>
+      <table class="regs" id="tr-regs"></table>
+      <h3>Memory banks <span class="meta">(teaching model)</span></h3>
+      <div id="tr-memory" class="memory"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Trace log</h3>
+    <ol id="tr-log" class="log mono"></ol>
+  </div>
+</section>
+
+<!-- 6 · USE CASES -------------------------------------------------------- -->
+<section id="usecases" class="panel">
+  <h2><span class="num">6</span> Use cases</h2>
+  <p>Ways to put each of the five data formats to work. Cards with a ready-made word can be opened in the workbench or traced end to end. These are suggestions for implementers, not adopted standards.</p>
+  <div class="uc-filters">
+    <div class="chips" id="uc-chips" role="group" aria-label="Filter by mode"></div>
+    <label class="uc-search"><span class="sr-only">Search use cases</span><input id="uc-search" type="search" placeholder="Search use cases…"></label>
+  </div>
+  <p id="uc-count" class="meta"></p>
+  <div id="uc-list" class="uc-list"></div>
+</section>
+
+<!-- 7 · OPEN QUESTIONS --------------------------------------------------- -->
+<section id="open" class="panel">
+  <h2><span class="num">7</span> Open questions and limits</h2>
+  <ol class="open-list">
+    <li><strong>Where the Form nibble sits.</strong> The Kernel Ontology puts it at bits 60–63 (used on this page). Draft RFC 01 uses 36–39; the SHD-CCP-core / Geometric-Labs <code>tile_codec.py</code> uses 40–43. The mode table depends only on the value, so it holds wherever the nibble lands; the default kernels would be re-laid out.</li>
+    <li><strong>RFC 07 <code>shdccp/2</code> packets</strong> put form 9 at bits 60–63, which would read as Meaning. Under this proposal a <code>shdccp/2</code> stream is Mode V by stream kind: open the envelope, don’t apply the tile modes to its words.</li>
+    <li><strong>Owl Academy’s FORM split</strong> reads the same nibble as a single shape or gate. The two readings cannot share a stream word by word; they share envelopes.</li>
+    <li><strong>RFC 04 geometry.</strong> RFC 04 places the twelve engines on a cuboctahedral shell; dodecahedron face centres form an icosahedron. The count agrees, the shape does not yet. Face numbering on this page is its own.</li>
+    <li><strong>Envelope limits.</strong> Headers carry no parity of their own (damage is detected through $T$ or a broken length, not corrected). Sequence wraps after 65,536 segments; a body is at most $2^{32}-1$ bytes. A header’s Form 0xF is Owl’s LINK gate, so never hand an envelope to a Blackwell reader unopened.</li>
+    <li><strong>The memory banks</strong> in the tracer (one bank per mode, addresses 0x1000·mode) are a picture for teaching. The spec does not define a memory map.</li>
+  </ol>
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li><a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/five_canonical_modes.md">five_canonical_modes.md</a> · the mode table and default kernels</li>
+    <li><a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/stream_interop.md">stream_interop.md</a> · the dual-parity envelope</li>
+    <li><a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/carrier_kinds.json">carrier_kinds.json</a> · the Carrier Kind registry</li>
+    <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology/Agent_Tooling">Agent_Tooling</a> · <code>modes.py</code> and <code>interop.py</code>, the Python reference codecs this page’s <a href="assets/codec.js">codec.js</a> is tested against</li>
+    <li><a href="https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md">RFC 07 · shdccp/2 contract</a> · source of the golden packet vectors</li>
+  </ul>
+</section>
+</main>
+
+<footer class="foot">
+  <p><a href="../">SHD-CCP home</a> · <a href="../manual/">Manual</a> · <a href="../genesis/">Genesis packet visualizer</a> · <a href="https://github.com/BioChainAI/SHD-CCP">Source</a></p>
+</footer>
+</body>
+</html>
