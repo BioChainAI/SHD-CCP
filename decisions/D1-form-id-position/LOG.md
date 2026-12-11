@@ -1,0 +1,11 @@
+# D1 log · Form ID position
+
+Newest first. Each entry: date, what happened, where it is recorded.
+
+| Date | Entry | Where |
+| :--- | :--- | :--- |
+| 2026-12-11 | Decision path created: methodology (7 steps), census frozen in `form_claims.json`, steps 1–5 run and recorded in the README. Steps 6–7 not started. Status stays `[OPEN]`. | This folder; `00_Ontology_Core/form_claims.json`; `/decisions/#/decisions/D1` |
+| 2026-12-11 | Progress map recommends bits 60–63, with the verse reference in Address mode. | Geometric Scripture progress map, "Open issues" |
+| 2026-12-10 | Five-modes proposal lists the Form ID position as open question 1 and writes its default kernels for 60–63. | `00_Ontology_Core/five_canonical_modes.md` |
+| 2026-12-10 | BIBLE-VERSE-1 draft targets EINSTEIN-1 (40–43) and records the clash as open item O1. | Project files, `verse-tile-spec/` |
+| before 2026-12 | Hyperbolic Lexicon census finds eight layouts and asks SHD-CCP to settle RFC 01. | Ebayednoob `Pages/Hyperbolic Lexicon/proposals/SHD-CCP-RFC01-layout-census.md` |
