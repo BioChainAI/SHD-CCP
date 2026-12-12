@@ -2,11 +2,15 @@
 
 | | |
 | :--- | :--- |
-| **Status** | `[OPEN]`, waiting on Hermes |
+| **Status** | `[DECIDED]` 2026-12-12 by Hermes: **A, separate chains for CC BY-SA sources** |
 | **Blocks** | The choice of morphology and sense sources for Phase 1 and Phase 3 |
 | **Recommended** | A: accept CC BY-SA sources, each in its own chain |
 | **Interactive path** | [`/decisions/#/decisions/D2`](../index.html#/decisions/D2) |
 | **Log** | [`LOG.md`](LOG.md) |
+
+## Decision
+
+On 2026-12-12 Hermes chose the recommended option, **A: accept CC BY-SA sources, each in its own chain**.
 
 ## The question
 

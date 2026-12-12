@@ -105,15 +105,17 @@
     // ---- views ----
     function overview() {
         const blocked = D.DECISIONS.filter(d => d.blocks).map(d => d.id).join(', ');
+        const decided = D.DECISIONS.filter(d => d.decided);
+        const open = D.DECISIONS.length - decided.length;
         return [
             h('section', { class: 'panel' },
                 h('h2', {}, 'Paths'),
-                h('p', {}, `Four decisions are open; ${blocked} is the only one that blocks code. Each path below has a folder in the repository with a README and a LOG.`),
+                h('p', {}, `${decided.map(d => `${d.id} is decided (${d.options.find(o => o.id === d.decided.option).label}, ${d.decided.date})`).join('; ')}${decided.length ? '. ' : ''}${open} ${open === 1 ? 'decision is' : 'decisions are'} open${blocked ? `; ${blocked} blocks code` : ', and none blocks code'}. Each path below has a folder in the repository with a README and a LOG.`),
                 h('div', { class: 'cards' },
                     h('a', { class: 'card', href: '#/forms' }, h('h3', {}, 'The five forms'), h('p', {}, 'One path per Platonic solid: its Form values, who claims each value, its default kernel, and which value scripture should use.')),
                     D.DECISIONS.map(d => h('a', { class: 'card', href: `#/decisions/${d.id}`, 'data-decision': d.id },
                         h('h3', {}, `${d.id} · ${d.title}`),
-                        h('p', {}, h('span', { class: 'badge open' }, d.status), d.blocks ? h('span', { class: 'badge block' }, 'blocks code') : null,
+                        h('p', {}, h('span', { class: d.decided ? 'badge rec' : 'badge open' }, d.status + (d.decided ? ' ' + d.decided.option : '')), d.blocks ? h('span', { class: 'badge block' }, 'blocks code') : null,
                             h('span', { class: 'badge rec' }, 'recommended ' + d.recommended),
                             choices.decisions[d.id] ? h('span', { class: 'badge mine' }, 'your choice ' + choices.decisions[d.id].option) : null),
                         h('p', { class: 'note' }, d.question))),
@@ -251,7 +253,7 @@
         const choose = opt => { choices.decisions[d.id] = { option: opt, note: note.value.trim(), date: today() }; save(choices); route(); };
         const parts = [h('section', { class: 'panel', 'data-decision-path': d.id },
             h('h2', {}, `${d.id} · ${d.title}`),
-            h('p', {}, h('span', { class: 'badge open' }, d.status), d.blocks ? h('span', { class: 'badge block' }, 'blocks code') : null, h('span', { class: 'badge rec' }, 'recommended ' + d.recommended), mine ? h('span', { class: 'badge mine' }, 'your choice ' + mine.option) : null),
+            h('p', {}, h('span', { class: d.decided ? 'badge rec' : 'badge open' }, d.status + (d.decided ? ' ' + d.decided.option : '')), d.blocks ? h('span', { class: 'badge block' }, 'blocks code') : null, h('span', { class: 'badge rec' }, 'recommended ' + d.recommended), mine ? h('span', { class: 'badge mine' }, 'your choice ' + mine.option) : null),
             h('p', {}, d.question),
             h('p', { class: 'note' }, 'Record: ', h('a', { href: `https://github.com/BioChainAI/SHD-CCP/tree/main/${d.path}` }, d.path), ` · Gates ${d.phase} · Depends on ${d.dependsOn.join(', ') || 'nothing'} · Reversible: ${d.reversible}`),
             h('nav', { class: 'subpaths', 'aria-label': 'Option paths' },
@@ -284,6 +286,7 @@
             ['Reversible later', ...D.DECISIONS.map(d => d.reversible)],
             ['Cost of waiting', ...D.DECISIONS.map(d => d.waiting)],
             ['Recommended', ...D.DECISIONS.map(d => { const o = d.options.find(x => x.id === d.recommended); return `${o.id} · ${o.label}`; })],
+            ['Decided', ...D.DECISIONS.map(d => d.decided ? { td: `${d.decided.option} · ${d.options.find(x => x.id === d.decided.option).label} (${d.decided.date})`, cls: 'ok' } : '—')],
             ['Your choice', ...D.DECISIONS.map(d => { const c = choices.decisions[d.id]; return c ? { td: `${c.option} · ${d.options.find(x => x.id === c.option).label}`, cls: c.option === d.recommended ? 'ok' : 'warn' } : '—'; })],
         ];
         const scoring = D.DECISIONS.map(d => {

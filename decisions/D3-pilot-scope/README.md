@@ -2,11 +2,15 @@
 
 | | |
 | :--- | :--- |
-| **Status** | `[OPEN]`, waiting on Hermes |
+| **Status** | `[DECIDED]` 2026-12-12 by Hermes: **B, Genesis 1–11 and John 1, plus Psalm 119, Lamentations 1 and Jeremiah 10** |
 | **Blocks** | Nothing yet; sets the size of Phase 1 |
 | **Recommended** | B: Genesis 1–11 and John 1, plus Psalm 119, Lamentations 1 and Jeremiah 10 |
 | **Interactive path** | [`/decisions/#/decisions/D3`](../index.html#/decisions/D3) |
 | **Log** | [`LOG.md`](LOG.md) |
+
+## Decision
+
+On 2026-12-12 Hermes chose the recommended option, **B: Genesis 1–11 and John 1, plus Psalm 119, Lamentations 1 and Jeremiah 10**.
 
 ## The question
 

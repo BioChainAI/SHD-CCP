@@ -2,11 +2,15 @@
 
 | | |
 | :--- | :--- |
-| **Status** | `[OPEN]`, waiting on Hermes |
+| **Status** | `[DECIDED]` 2026-12-12 by Hermes: **A, open forks, curated default** |
 | **Blocks** | Phase 5 (readings and reception) |
 | **Recommended** | A: anyone may fork and sign; the project curates its default view |
 | **Interactive path** | [`/decisions/#/decisions/D4`](../index.html#/decisions/D4) |
 | **Log** | [`LOG.md`](LOG.md) |
+
+## Decision
+
+On 2026-12-12 Hermes chose the recommended option, **A: anyone may fork and sign; the project curates its default view**.
 
 ## The question
 

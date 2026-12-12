@@ -2,12 +2,18 @@
 
 | | |
 | :--- | :--- |
-| **Status** | `[OPEN]`, waiting on Hermes |
-| **Blocks** | Every stored scripture tile (BIBLE-VERSE-1 open item O1), and any kernel that wants to leave `[HEURISTIC]` |
+| **Status** | `[DECIDED]` 2026-12-12 by Hermes: **A, bits 60–63** |
+| **Blocks** | Nothing now. Follow-up: the migration below (re-lay out EINSTEIN-1 and BIBLE-VERSE-1, amend RFC 01) |
 | **Recommended** | Bits 60–63, with the verse reference moved to Mode II Address (Form 0x5) |
 | **Interactive path** | [`/decisions/#/decisions/D1`](../index.html#/decisions/D1) |
 | **Log** | [`LOG.md`](LOG.md) |
 | **Registry** | [`form_claims.json`](../../SHD-CCP_Kernel_Ontology/00_Ontology_Core/form_claims.json) |
+
+## Decision
+
+On 2026-12-12 Hermes chose **option A: the Form ID sits at bits 60–63**, the recommended option. It matches
+the Kernel Ontology header, the five modes and every working `shdccp/2` codec. Method step 7 is this record;
+step 6 (prototyping) becomes the first step of the migration below, run under option A only.
 
 ## The question
 
@@ -95,7 +101,7 @@ every word, where a person reading a dump sees it. Its cost is real: EINSTEIN-1 
 Halo semantics in bits 60–63 and must be re-laid out, and SHD-CCP-core's five codecs keep working only as a named
 profile.
 
-Migration under A:
+Migration (now the plan of record):
 1. Register EINSTEIN-1 as a Carrier Kind (`EINSTEIN1_TILES`), so existing tiles stay readable inside an envelope.
 2. Re-lay out BIBLE-VERSE-1 as an Address-mode kernel at Form 0x5 (verse key) with readings in Meaning mode.
 3. Amend RFC 01 to 60–63 and regenerate its bindings' golden vectors.

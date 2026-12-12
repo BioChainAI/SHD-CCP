@@ -4,6 +4,7 @@ Newest first. Each entry: date, what happened, where it is recorded.
 
 | Date | Entry | Where |
 | :--- | :--- | :--- |
+| 2026-12-12 | **Decided: option A, bits 60–63**, chosen by Hermes (the recommended option). Status `[DECIDED]`. Next: migration steps 1–4 in the README. | This folder; `/decisions/#/decisions/D1` |
 | 2026-12-11 | Decision path created: methodology (7 steps), census frozen in `form_claims.json`, steps 1–5 run and recorded in the README. Steps 6–7 not started. Status stays `[OPEN]`. | This folder; `00_Ontology_Core/form_claims.json`; `/decisions/#/decisions/D1` |
 | 2026-12-11 | Progress map recommends bits 60–63, with the verse reference in Address mode. | Geometric Scripture progress map, "Open issues" |
 | 2026-12-10 | Five-modes proposal lists the Form ID position as open question 1 and writes its default kernels for 60–63. | `00_Ontology_Core/five_canonical_modes.md` |
