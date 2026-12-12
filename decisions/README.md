@@ -8,9 +8,9 @@ them, and export a log entry for your choice.
 | Path | Question | Status | Recommended |
 | :--- | :--- | :--- | :--- |
 | [`D1-form-id-position/`](D1-form-id-position/) | Where the 4-bit Form ID sits | `[DECIDED]` 2026-12-12: bits 60–63 | Bits 60–63 |
-| [`D2-share-alike-data/`](D2-share-alike-data/) | Whether CC BY-SA data may enter the chains | `[OPEN]` | Separate chains |
-| [`D3-pilot-scope/`](D3-pilot-scope/) | Which passages the first chains carry | `[OPEN]` | Gen 1–11, John 1, Ps 119, Lam 1, Jer 10 |
-| [`D4-overlay-signing/`](D4-overlay-signing/) | Who may sign overlays | `[OPEN]` | Open forks, curated default |
+| [`D2-share-alike-data/`](D2-share-alike-data/) | Whether CC BY-SA data may enter the chains | `[DECIDED]` 2026-12-12: A | Separate chains |
+| [`D3-pilot-scope/`](D3-pilot-scope/) | Which passages the first chains carry | `[DECIDED]` 2026-12-12: B | Gen 1–11, John 1, Ps 119, Lam 1, Jer 10 |
+| [`D4-overlay-signing/`](D4-overlay-signing/) | Who may sign overlays | `[DECIDED]` 2026-12-12: A | Open forks, curated default |
 | [`forms/`](forms/) | Which Form each Platonic mode gives scripture | `[HEURISTIC]`; D1 settled at 60–63 | 0x5, 0x8, 0xF |
 | [`COMPARISON.md`](COMPARISON.md) | How the four decisions compare | — | Decide D1 first |
 

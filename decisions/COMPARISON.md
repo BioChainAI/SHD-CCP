@@ -13,10 +13,11 @@ decision and a combined export of your choices.
 | Reversible later | Costly once tiles are stored and signed | Per chain, cheaply | Fully | Fully (curation is a view) |
 | Cost of waiting | High: nothing can be stored | Low | Low | None until Phase 5 |
 | Recommended | A · bits 60–63 | A · separate chains | B · pair plus test cases | A · open forks, curated default |
-| Status | `[DECIDED]` 2026-12-12: A | `[OPEN]` | `[OPEN]` | `[OPEN]` |
+| Status | `[DECIDED]` 2026-12-12: A | `[DECIDED]` 2026-12-12: A | `[DECIDED]` 2026-12-12: B | `[DECIDED]` 2026-12-12: A |
 
-D1 was decided on 2026-12-12 (bits 60–63). Suggested order for the rest: D3 and D2 together before Phase 1
-starts, then D4 before Phase 5.
+All four were decided on 2026-12-12, each with its recommended option: D1 A (bits 60–63), D2 A (separate
+chains), D3 B (pilot plus test cases), D4 A (open forks, curated default). Phase 0 of the roadmap can close once
+the preregistration file is committed.
 
 ## Within each decision
 

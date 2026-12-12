@@ -14,7 +14,8 @@ test('overview lists every path and loads the claims registry', async ({ page })
   for (const id of ['D1', 'D2', 'D3', 'D4']) await expect(page.locator(`[data-decision="${id}"]`)).toBeVisible();
   // D1 was decided on 2026-12-12: bits 60-63.
   await expect(page.locator('[data-decision="D1"]')).toContainText('[DECIDED] A');
-  await expect(page.locator('#view')).toContainText('D1 is decided (Bits 60–63, 2026-12-12). 3 decisions are open, and none blocks code');
+  await expect(page.locator('[data-decision="D3"]')).toContainText('[DECIDED] B');
+  await expect(page.locator('#view')).toContainText('D1 is decided (Bits 60–63, 2026-12-12); D2 is decided (Separate chains, 2026-12-12); D3 is decided (Pair plus test cases, 2026-12-12); D4 is decided (Open forks, curated default, 2026-12-12). 0 decisions are open, and none blocks code');
   const n = await page.evaluate(() => fetch('../SHD-CCP_Kernel_Ontology/00_Ontology_Core/form_claims.json').then(r => r.json()).then(j => {
     // Every Form value is claimed at bits 60-63, which is the census's point.
     const at = new Set(j.claims.filter(c => c.position === '60-63').map(c => c.form));

@@ -62,7 +62,7 @@
             ],
         },
         {
-            id: 'D2', slug: 'share-alike-data', title: 'Whether to use share-alike data', status: '[OPEN]', blocks: false,
+            id: 'D2', slug: 'share-alike-data', title: 'Whether to use share-alike data', status: '[DECIDED]', blocks: false, decided: { option: 'A', date: '2026-12-12', by: 'Hermes' },
             path: 'decisions/D2-share-alike-data/',
             question: 'Some of the best open linguistic data is CC BY-SA, which obliges anything built from it to the same licence. How may it enter the biochains?',
             phase: 'Phase 1 (sources), Phase 3 (senses)', dependsOn: [], reversible: 'Per chain, cheaply', waiting: 'Low',
@@ -76,7 +76,7 @@
             scores: { A: [3, 2, 2, 2], B: [2, 3, 3, 3], C: [3, 2, 1, 3] },
         },
         {
-            id: 'D3', slug: 'pilot-scope', title: 'Pilot scope', status: '[OPEN]', blocks: false,
+            id: 'D3', slug: 'pilot-scope', title: 'Pilot scope', status: '[DECIDED]', blocks: false, decided: { option: 'B', date: '2026-12-12', by: 'Hermes' },
             path: 'decisions/D3-pilot-scope/',
             question: 'Which passages should the first biochains carry, before any whole-canon run?',
             phase: 'Phase 1 size', dependsOn: ['D1'], reversible: 'Fully', waiting: 'Low',
@@ -91,7 +91,7 @@
             scores: { A: [2, 3, 1, 3], B: [3, 3, 3, 3], C: [2, 2, 1, 2], D: [3, 0, 3, 0] },
         },
         {
-            id: 'D4', slug: 'overlay-signing', title: 'Who may sign overlays', status: '[OPEN]', blocks: false,
+            id: 'D4', slug: 'overlay-signing', title: 'Who may sign overlays', status: '[DECIDED]', blocks: false, decided: { option: 'A', date: '2026-12-12', by: 'Hermes' },
             path: 'decisions/D4-overlay-signing/',
             question: 'Overlays carry readings, verified only as attributed. Who may add them, and which do the project’s pages show by default?',
             phase: 'Phase 5', dependsOn: ['D2'], reversible: 'Fully (curation is a view)', waiting: 'None until Phase 5',
@@ -118,6 +118,9 @@
 
     // Mirrors the LOG.md files, newest first.
     const LOG = [
+        { date: '2026-12-12', path: 'D4', text: 'Decided: option A, open forks with a curated default, chosen by Hermes.' },
+        { date: '2026-12-12', path: 'D3', text: 'Decided: option B, Genesis 1–11 and John 1 plus Psalm 119, Lamentations 1 and Jeremiah 10, chosen by Hermes.' },
+        { date: '2026-12-12', path: 'D2', text: 'Decided: option A, CC BY-SA sources in separate chains, chosen by Hermes.' },
         { date: '2026-12-12', path: 'D1', text: 'Decided: option A, bits 60–63, chosen by Hermes. Status [DECIDED]. Next: the migration (EINSTEIN-1 and BIBLE-VERSE-1 re-laid out, RFC 01 amended).' },
         { date: '2026-12-11', path: 'D1', text: 'Decision path created: 7-step method, census frozen in form_claims.json, steps 1–5 recorded. Status stays [OPEN].' },
         { date: '2026-12-11', path: 'D2', text: 'Decision path created; licences of seven sources recorded as stated by the sources.' },
