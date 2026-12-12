@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Status** | `[HEURISTIC]` proposal; depends on D1 |
+| **Status** | `[HEURISTIC]` proposal; D1 is decided (bits 60–63), so the values below stand |
 | **Interactive paths** | [`#/forms/signal`](../index.html#/forms/signal) · [`#/forms/address`](../index.html#/forms/address) · [`#/forms/meaning`](../index.html#/forms/meaning) · [`#/forms/memory`](../index.html#/forms/memory) · [`#/forms/carrier`](../index.html#/forms/carrier) |
 | **Log** | [`LOG.md`](LOG.md) |
 | **Registry** | [`form_claims.json`](../../SHD-CCP_Kernel_Ontology/00_Ontology_Core/form_claims.json) |
@@ -11,8 +11,7 @@ Each Platonic mode owns a range of Form values (five_canonical_modes.md). Script
 For each mode, the interactive path shows every value in the range, every consumer that claims that value, and the
 default kernel's workbench; you can choose a value there and export the choice for this log.
 
-These assignments assume **D1 option A (bits 60–63)**. Under another option the Form values below would sit
-elsewhere and the collision lists would change.
+These assignments use **D1's decision, bits 60–63** (decided 2026-12-12).
 
 | Mode | Range | Recommended scripture Form | Why | Collisions at 60–63 (other readings) |
 | :--- | :--- | :--- | :--- | :--- |

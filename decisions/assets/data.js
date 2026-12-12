@@ -39,7 +39,7 @@
 
     const DECISIONS = [
         {
-            id: 'D1', slug: 'form-id-position', title: 'Where the Form ID nibble sits', status: '[OPEN]', blocks: true,
+            id: 'D1', slug: 'form-id-position', title: 'Where the Form ID nibble sits', status: '[DECIDED]', blocks: false, decided: { option: 'A', date: '2026-12-12', by: 'Hermes' },
             path: 'decisions/D1-form-id-position/',
             question: 'Every reader must find the 4-bit Form ID before it knows the layout. Four specs put it in three places. Which one becomes canonical?',
             phase: 'Phase 1 onward', dependsOn: [], reversible: 'Costly once tiles are stored and signed', waiting: 'High: nothing can be stored',
@@ -57,8 +57,8 @@
                 ['Measure reach', 'Count agreeing layouts, codecs and specs to change, golden vectors to regenerate; count published data separately from code.', 'done'],
                 ['Measure collisions', 'List the fields of other layouts each option overlaps (computed live below from form_claims.json).', 'done'],
                 ['Run the reference words', 'Read words of every family under every option. This cannot pick a winner; it shows that a wrong reader accepts a foreign word 1 time in 16.', 'done'],
-                ['Prototype the two leading options', 'Re-lay out the five kernels and BIBLE-VERSE-1 under each; rerun every test suite; record what broke.', 'todo'],
-                ['Write the decision record', 'Name the option, owner, evidence, migration, and what would reopen it. Freeze or amend RFC 01; losing layouts become Carrier Kinds.', 'todo'],
+                ['Prototype the two leading options', 'Superseded by the decision: prototyping now runs under option A only, as the first migration step (re-lay out EINSTEIN-1 and BIBLE-VERSE-1).', 'todo'],
+                ['Write the decision record', 'Done 2026-12-12: Hermes chose A, bits 60–63. Recorded in the D1 README and LOG. Next: amend RFC 01; losing layouts become Carrier Kinds.', 'done'],
             ],
         },
         {
@@ -118,6 +118,7 @@
 
     // Mirrors the LOG.md files, newest first.
     const LOG = [
+        { date: '2026-12-12', path: 'D1', text: 'Decided: option A, bits 60–63, chosen by Hermes. Status [DECIDED]. Next: the migration (EINSTEIN-1 and BIBLE-VERSE-1 re-laid out, RFC 01 amended).' },
         { date: '2026-12-11', path: 'D1', text: 'Decision path created: 7-step method, census frozen in form_claims.json, steps 1–5 recorded. Status stays [OPEN].' },
         { date: '2026-12-11', path: 'D2', text: 'Decision path created; licences of seven sources recorded as stated by the sources.' },
         { date: '2026-12-11', path: 'D3', text: 'Recommendation changed from A to B: A cannot pilot SC2, SC3 or the Aramaic language field.' },

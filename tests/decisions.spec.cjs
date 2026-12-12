@@ -12,6 +12,9 @@ async function open(page, hash = '') {
 test('overview lists every path and loads the claims registry', async ({ page }) => {
   const errors = await open(page);
   for (const id of ['D1', 'D2', 'D3', 'D4']) await expect(page.locator(`[data-decision="${id}"]`)).toBeVisible();
+  // D1 was decided on 2026-12-12: bits 60-63.
+  await expect(page.locator('[data-decision="D1"]')).toContainText('[DECIDED] A');
+  await expect(page.locator('#view')).toContainText('D1 is decided (Bits 60–63, 2026-12-12). 3 decisions are open, and none blocks code');
   const n = await page.evaluate(() => fetch('../SHD-CCP_Kernel_Ontology/00_Ontology_Core/form_claims.json').then(r => r.json()).then(j => {
     // Every Form value is claimed at bits 60-63, which is the census's point.
     const at = new Set(j.claims.filter(c => c.position === '60-63').map(c => c.form));
@@ -48,6 +51,7 @@ test('each of the five form paths draws its solid and shows its claims', async (
 test('D1 option paths compute collisions and reference-word readings', async ({ page }) => {
   const errors = await open(page, '#/decisions/D1');
   await expect(page.locator('.steps li')).toHaveCount(7);
+  await expect(page.locator('.steps li.done')).toHaveCount(6);
   const expected = {
     A: ['5/5', '5/5', '4/4', '0/1', '0/8'],
     B: ['0/5', '0/5', '0/4', '1/1', '8/8'],
