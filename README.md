@@ -30,6 +30,7 @@ RFC 07, the specification of the `shdccp/2` biochain stream that Owl-Academy gro
 - [`Visualization_Repository/Lattice_Architecture/72-node_Tri_stream_animation.html`](Visualization_Repository/Lattice_Architecture/72-node_Tri_stream_animation.html)
 - [`Simulations/Hyper-Sim/Decoder/`](Simulations/Hyper-Sim/Decoder/)
 - [`scripture-geometry-explorer/`](scripture-geometry-explorer/): the Scripture geometry explorer, a first-person 3D introduction to language as geometry on SHD-CCP tiles and the five modes. A pinned copy of the root in [BioChainAI/BioChain-AI](https://github.com/BioChainAI/BioChain-AI/tree/main/scripture-geometry-explorer); see its `VENDOR.json`.
+- [`biochain-shd-ccp-visualizer/`](biochain-shd-ccp-visualizer/): the BioChain AI · SHD-CCP architecture visualizer, an interactive illustration of two agents that share one 64-bit seed and exchange only 8-byte delta opcodes. A pinned copy of the root in [BioChainAI/BioChain-AI](https://github.com/BioChainAI/BioChain-AI/tree/main/biochain-shd-ccp-visualizer); see its `VENDOR.json`.
 
 ## LLM system prompts
 
