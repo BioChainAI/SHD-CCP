@@ -36,6 +36,12 @@ RFC 07, the specification of the `shdccp/2` biochain stream that Owl-Academy gro
 
 [`prompts/`](prompts/) holds five Markdown system prompts that teach a language model the guide's SHD-CCP model, from the core bootloader to a single master bundle. Module 08 of the guide lists that folder live through the GitHub API and falls back to the site's own copy. See [`prompts/README.md`](prompts/README.md) for how to use and add them.
 
+## Developer hub
+
+SHD-CCP development is coordinated on Discord. The homepage's **SHD-CCP developer hub** section ([`#devhub`](https://biochainai.github.io/SHD-CCP/#devhub)) shows the invite after a short check on the 64-bit cube: the visitor lights the three codons that glow in a target cube, and the invite appears. The invite is sealed in the page (`data-sealed`) and never written as plain text, so crawlers that harvest links from page source or from this repository find nothing to match. The check is friction, not a security boundary: a script that runs the page can still unseal it.
+
+`assets/devhub-gate.js` is the same file as BioChain-AI's `src/util/devhub-gate.js`. To change the invite, run `node scripts/seal-invite.mjs <invite URL>` and paste the printed value into `data-sealed`. Create the invite with "Expire after: Never", since Discord invites expire by default. `tests/devhub.spec.cjs` checks that no plain invite is committed and that the check reveals the right one.
+
 ## Site setup
 
 See [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) for the sign-in gate and Firebase configuration. The gate is a display preference, not access control: every page in this repository is public.
@@ -115,7 +121,7 @@ The tests automatically use `/usr/bin/chromium` when present; alternatively set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or install Playwright's browser as above.
 They cover the public preview, guest entry without Firebase, account states, guide
 interactions, KaTeX rendering and its fallback, module links, the ecosystem links,
-manual navigation, prompt loading, responsive layout, and rendering fallback. Firebase
+manual navigation, prompt loading, responsive layout, rendering fallback, and the developer-hub check. Firebase
 responses are mocked in tests; live Google sign-in and Firestore authorization
 must be verified separately using [the Firebase setup guide](docs/FIREBASE_SETUP.md).
 

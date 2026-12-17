@@ -127,6 +127,12 @@
         .eco-footer a { color: #a5f3fc; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0, 255, 255, 0.3); }
         .eco-footer a:hover { color: #ecfeff; text-decoration-color: currentColor; }
         .eco-footer-note { margin-top: 2rem; font-size: 0.75rem; color: #0891b2; text-align: center; }
+        .devhub { margin-top: 3rem; padding: 1.5rem; border: 1px solid rgba(0, 255, 255, 0.2); border-radius: 1rem; background: rgba(0, 20, 30, 0.55); text-align: left;
+            --devhub-accent: #22d3ee; --devhub-on: #34d399; --devhub-fg: #e2e8f0; --devhub-muted: #94a3b8; --devhub-line: rgba(0, 255, 255, 0.25); }
+        .devhub h2 { margin-bottom: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; letter-spacing: 0.12em; text-transform: uppercase; color: #67e8f9; }
+        .devhub-intro { max-width: 48rem; margin-bottom: 1rem; color: #cbd5e1; font-size: 0.95rem; }
+        .devhub-intro a { color: #a5f3fc; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0, 255, 255, 0.3); }
+        .devhub-intro a:hover { color: #ecfeff; text-decoration-color: currentColor; }
     </style>
 </head>
 <body>
@@ -1109,6 +1115,14 @@
             </details>
         </main>
 
+        <section id="devhub" class="devhub" aria-labelledby="devhub-title">
+            <h2 id="devhub-title">SHD-CCP developer hub</h2>
+            <p class="devhub-intro">SHD-CCP protocol development is coordinated on Discord. To keep the invite away from bots that harvest links, it is sealed in this page and shown after a short check on the protocol's own 64-bit cube. BioChain AI platform work has its own hub, on the <a href="https://biochainai.github.io/BioChain-AI/#devhub">BioChain AI site</a>.</p>
+            <div data-devhub-gate data-hub="SHD-CCP dev hub" data-sealed="eb4c6542849bcbfc.0a40e82732e8758740637003746e22de435ee2fe0667e946667a230269">
+                <p class="devhub-intro">Turn on JavaScript to take the 64-bit cube check that shows the invite.</p>
+            </div>
+        </section>
+
         <footer id="site-footer" class="eco-footer mt-12 pt-8 pb-4" aria-label="BioChain AI ecosystem links">
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-left">
                 <section aria-labelledby="footer-shdccp">
@@ -1116,6 +1130,7 @@
                     <ul>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP">Source code</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/issues">Issues</a></li>
+                        <li><a href="#devhub">Developer hub (Discord)</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs">Specifications (RFCs 00–06)</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology">Kernel Ontology</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/prompts">LLM system prompts</a></li>
@@ -1160,6 +1175,7 @@
 
     <script defer src="assets/site-session.js"></script>
     <script defer src="assets/explainer.js"></script>
+    <script type="module" src="assets/devhub-gate.js"></script>
 
     <script type="module">
         // --- FIREBASE IMPORTS ---
