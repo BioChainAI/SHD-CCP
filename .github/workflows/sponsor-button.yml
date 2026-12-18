@@ -1,0 +1,28 @@
+# Checks that every page of the site shows the Sponsor BioChain AI button (tools/sponsor_button.py).
+# The same tool and check run in BioChainAI/BioChain-AI. To fix a failure: python3 -B -I tools/sponsor_button.py,
+# then python3 manual/build.py, and commit the result.
+name: Sponsor button
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["**/*.html", "tools/sponsor_button.py", ".github/workflows/sponsor-button.yml"]
+  pull_request:
+    paths: ["**/*.html", "tools/sponsor_button.py", ".github/workflows/sponsor-button.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Sponsor button on every page
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Check
+        run: python3 -B -I tools/sponsor_button.py --check
