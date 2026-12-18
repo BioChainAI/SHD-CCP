@@ -6,9 +6,9 @@
   "path": "scripture-geometry-explorer/",
   "ledger": "scripture-geometry-explorer/VERSION.json"
  },
- "version": "0.3.0",
+ "version": "0.3.1",
  "files": {
-  "index.html": "222082deeeecfce812c51ceaa95b2f0057ffaf98c6e370ce3667a6385eab3738",
+  "index.html": "4d1e9a814b8c7af97806640ca1b6f332b875e86f9ccd2c57f00556807031dc9d",
   "verify.mjs": "fcc1401cb920955dd3d940752750921943f657cd539c8bd6f71863f8d3b7bef2"
  }
 }

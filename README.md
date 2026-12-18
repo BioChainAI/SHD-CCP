@@ -42,6 +42,12 @@ SHD-CCP development is coordinated on Discord. The homepage's **SHD-CCP develope
 
 `assets/devhub-gate.js` is the same file as BioChain-AI's `src/util/devhub-gate.js`. To change the invite, run `node scripts/seal-invite.mjs <invite URL>` and paste the printed value into `data-sealed`. Create the invite with "Expire after: Never", since Discord invites expire by default. `tests/devhub.spec.cjs` checks that no plain invite is committed and that the check reveals the right one.
 
+## Sponsor
+
+SHD-CCP is maintained by BioChain AI. To support it, use the **Sponsor** button on this repository (`.github/FUNDING.yml`) or on any page of the site, or go to [github.com/sponsors/BioChainAI](https://github.com/sponsors/BioChainAI). Every sponsorship is recorded in BioChain AI's hash-chained [sponsor ledger](https://github.com/BioChainAI/BioChain-AI/blob/main/sponsors/README.md), which you can check on its [public page](https://biochainai.github.io/BioChain-AI/sponsors/).
+
+The page button is written by `tools/sponsor_button.py`, the same file as in BioChain-AI. After adding a page, run `python3 -B -I tools/sponsor_button.py` and then `python3 manual/build.py` (the manual pages get it from `manual/templates/page.html`); the **Sponsor button** workflow fails if a page lacks it. The two pinned copies (`biochain-shd-ccp-visualizer/`, `scripture-geometry-explorer/`) get it from their roots in BioChain-AI.
+
 ## Site setup
 
 See [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md) for the sign-in gate and Firebase configuration. The gate is a display preference, not access control: every page in this repository is public.

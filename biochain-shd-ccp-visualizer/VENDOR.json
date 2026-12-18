@@ -6,9 +6,9 @@
   "path": "biochain-shd-ccp-visualizer/",
   "ledger": "biochain-shd-ccp-visualizer/VERSION.json"
  },
- "version": "1.0.0",
+ "version": "1.0.1",
  "files": {
-  "index.html": "4245b076ac5776e61efca86d8a047313ba51f584769b4c8dfa2666505fb96158",
+  "index.html": "7fbd2a94a0249266fec427c1f7346abfa333afc8970b9dc4eeb78d23f54e045c",
   "verify.mjs": "010ed86c00511c2bc656aae0f4aeacaf0548c8913d75b6c3b2a379ea719f2b0b"
  }
 }
