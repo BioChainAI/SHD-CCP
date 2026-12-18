@@ -133,6 +133,11 @@
         .devhub-intro { max-width: 48rem; margin-bottom: 1rem; color: #cbd5e1; font-size: 0.95rem; }
         .devhub-intro a { color: #a5f3fc; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0, 255, 255, 0.3); }
         .devhub-intro a:hover { color: #ecfeff; text-decoration-color: currentColor; }
+        .mycelic-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin: 1rem 0; }
+        .mycelic-card { padding: 1rem 1.1rem; border: 1px solid rgba(0, 255, 255, 0.18); border-radius: 0.75rem; background: rgba(0, 12, 20, 0.6); }
+        .mycelic-card h3 { color: #ecfeff; font-weight: 700; margin-bottom: 0.35rem; }
+        .mycelic-card p { color: #94a3b8; font-size: 0.875rem; line-height: 1.55; }
+        .mycelic-card a { display: inline-block; margin-top: 0.5rem; color: #a5f3fc; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0, 255, 255, 0.3); }
     </style>
 </head>
 <body>
@@ -167,6 +172,7 @@
                 <a href="Geometric_Engine/Geometric_Engine_Tutorial.html" class="underline underline-offset-4">Geometric Engine</a>
                 <a href="five-modes/" class="underline underline-offset-4">Five Platonic modes</a>
                 <a href="manual/" class="underline underline-offset-4">SHD-CCP Manual</a>
+                <a href="#mycelic" class="underline underline-offset-4">Working with Mycelic Labs</a>
             </nav>
             <nav id="ecosystem-bar" aria-label="BioChain AI ecosystem" class="eco-bar mt-6 mx-auto max-w-5xl rounded-2xl p-3">
                 <p class="eco-bar-title">BioChain AI ecosystem</p>
@@ -1123,6 +1129,30 @@
             </div>
         </section>
 
+
+        <section id="mycelic" class="devhub" aria-labelledby="mycelic-title">
+            <h2 id="mycelic-title">Working with Mycelic Labs</h2>
+            <p class="devhub-intro">The SHD-CCP data protocol is working with <a href="https://www.myceliclabs.com/">Mycelic Labs</a>, an Austin, Texas company building operational world models for distributed systems. Mycelic connects what disconnected systems observe into persistent, verifiable world models while each owner&rsquo;s records stay where they are. SHD-CCP&rsquo;s fixed 64-bit packets give those findings a compact, checkable unit to travel in.</p>
+            <div class="mycelic-grid">
+                <div class="mycelic-card">
+                    <h3>Mycelic Fabric</h3>
+                    <p>Shared infrastructure joining local, edge and federated nodes into one collective world model. Only authorized findings travel, each with its lineage back to the records behind it. Listed by Mycelic as in development.</p>
+                    <a href="https://www.myceliclabs.com/fabric/">About Fabric</a>
+                </div>
+                <div class="mycelic-card">
+                    <h3>NeuralGraph</h3>
+                    <p>Open-source, source-grounded memory: every memory keeps its source, its entities and what it replaced, in one local SQLite file. Rust, MIT license, released.</p>
+                    <a href="https://github.com/anovruzov/NeuralGraph">NeuralGraph on GitHub</a>
+                </div>
+                <div class="mycelic-card">
+                    <h3>TraceNOC</h3>
+                    <p>Fabric&rsquo;s first application: incident investigation for telecom network operations, turning configurations, telemetry, alarms and tickets into evidence-backed findings. Listed by Mycelic as a prototype.</p>
+                    <a href="https://www.myceliclabs.com/tracenoc/">About TraceNOC</a>
+                </div>
+            </div>
+            <p class="devhub-intro" style="font-size:0.8rem;margin-bottom:0">Product names and status are Mycelic Labs&rsquo; own, from <a href="https://www.myceliclabs.com/company/">myceliclabs.com</a> (December 2026). Contact Mycelic at <a href="mailto:hi@myceliclabs.com">hi@myceliclabs.com</a>.</p>
+        </section>
+
         <footer id="site-footer" class="eco-footer mt-12 pt-8 pb-4" aria-label="BioChain AI ecosystem links">
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-left">
                 <section aria-labelledby="footer-shdccp">
@@ -1131,6 +1161,7 @@
                         <li><a href="https://github.com/BioChainAI/SHD-CCP">Source code</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/issues">Issues</a></li>
                         <li><a href="#devhub">Developer hub (Discord)</a></li>
+                        <li><a href="#mycelic">Working with Mycelic Labs</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs">Specifications (RFCs 00–06)</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology">Kernel Ontology</a></li>
                         <li><a href="https://github.com/BioChainAI/SHD-CCP/tree/main/prompts">LLM system prompts</a></li>
@@ -1314,5 +1345,6 @@
         gateAuthButton.addEventListener('click', toggleAuth);
 
     </script>
+<script src="assets/saturn-codekeys.js" defer data-accent="#22d3ee" data-gold="#d4af37" data-opacity="0.6"></script>
 </body>
 </html>
