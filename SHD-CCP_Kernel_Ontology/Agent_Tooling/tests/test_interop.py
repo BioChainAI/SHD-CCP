@@ -41,6 +41,21 @@ def test_roundtrip_is_byte_exact():
     assert all(s.report["column_parity"] for s in out)
 
 
+def test_einstein_tiles_travel_under_their_own_kinds():
+    # Decision D1: the same tile before and after its Form moved from bits 40-43 to 60-63.
+    old, new = 0x69A5412304112233, 0x169A542304112233
+    assert ix.KIND_ID["EINSTEIN1_TILES"] == 8 and ix.KIND_ID["EINSTEIN2_TILES"] == 9
+    assert (old >> 40) & 0xF == new >> 60 == 1
+    assert new == ((old >> 40) & 0xF) << 60 | (old >> 44) << 40 | old & ((1 << 40) - 1)
+    segs = [ix.Segment("EINSTEIN1_TILES", old.to_bytes(8, "big")), ix.Segment("EINSTEIN2_TILES", new.to_bytes(8, "big"))]
+    out = ix.open_envelope(ix.seal(segs))
+    assert [(s.kind, s.words) for s in out] == [("EINSTEIN1_TILES", [old]), ("EINSTEIN2_TILES", [new])]
+
+
+def test_kinds_held_for_scripture_are_not_registered():
+    assert not {5, 6, 7} & set(ix.KINDS)
+
+
 def test_headers_are_carrier_tiles():
     for w in ix.seal(mixed()):
         if w >> 60 == 0xF and (w >> 58) & 3 == 1:

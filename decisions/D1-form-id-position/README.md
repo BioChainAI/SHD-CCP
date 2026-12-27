@@ -3,7 +3,7 @@
 | | |
 | :--- | :--- |
 | **Status** | `[DECIDED]` 2026-12-12 by Hermes: **A, bits 60–63** |
-| **Blocks** | Nothing now. Follow-up: the migration below (re-lay out EINSTEIN-1 and BIBLE-VERSE-1, amend RFC 01) |
+| **Blocks** | Nothing. The migration below was carried out on 2026-12-27 |
 | **Recommended** | Bits 60–63, with the verse reference moved to Mode II Address (Form 0x5) |
 | **Interactive path** | [`/decisions/#/decisions/D1`](../index.html#/decisions/D1) |
 | **Log** | [`LOG.md`](LOG.md) |
@@ -101,7 +101,7 @@ every word, where a person reading a dump sees it. Its cost is real: EINSTEIN-1 
 Halo semantics in bits 60–63 and must be re-laid out, and SHD-CCP-core's five codecs keep working only as a named
 profile.
 
-Migration (now the plan of record):
+Migration (plan of record; status in "Migration record" below):
 1. Register EINSTEIN-1 as a Carrier Kind (`EINSTEIN1_TILES`), so existing tiles stay readable inside an envelope.
 2. Re-lay out BIBLE-VERSE-1 as an Address-mode kernel at Form 0x5 (verse key) with readings in Meaning mode.
 3. Amend RFC 01 to 60–63 and regenerate its bindings' golden vectors.
@@ -109,3 +109,23 @@ Migration (now the plan of record):
 
 What would change this recommendation: evidence that EINSTEIN-1 or RFC 01 tiles are already stored and signed in
 quantity, or a requirement that the top byte be a South Halo pre-filter in every layout.
+
+## Migration record (2026-12-27)
+
+The sections above are the evidence as it stood on the day of the decision. This is what was done afterwards.
+
+| Step | Done | Where |
+| :--- | :--- | :--- |
+| 1. Old layout as a Carrier Kind | Kind 8, `EINSTEIN1_TILES`. Kinds 5–7 were already proposed for scripture, so they are held. | `carrier_kinds.json`, `stream_interop.md`, five-modes `codec.js`, `test_interop.py` |
+| 1b. New layout | `SHDCCP-EINSTEIN-2`, Kind 9 `EINSTEIN2_TILES`: the Form moves to 60–63, and the fields that were above it move down four bits in the same order and width | SHD-CCP-core `spec/shdccp_einstein_v2.json` and its five codecs; Geometric-Labs, Kernel-Registry, PolyShard-Agent, Polycentric-Orchestrator, BioChain-AI ledgers, Ebayednoob `orbital_core.js` |
+| 2. Verse tile | Already at 60–63: the pilot's `BIBLE_VERSE_ADDRESS` tiles use Form 0x5 there | Ebayednoob `Pages/Abrahamic Cube/scripture/` |
+| 3. RFC 01 | 0.2.0: Form ID 60–63, South Halo 52–59, payload 0–51; vectors regenerated | `Geometric_Engine/ecosystem/`, six bindings |
+| 3b. Owl `text_to_codex` | Form 60–63, the fields above it moved down four bits | Owl-Academy `Ontological_Codex/` |
+| 4. Claims | New layouts and claims added; the old ones marked superseded | `form_claims.json` |
+
+What it cost: the South Halo is no longer the top byte. A halo filter reads `(word >> 52) & 0xFF`, and `word >> 52`
+gives the Form and the halo together. `SHDCCP-EINSTEIN-2` uses all 64 bits, so it has no room for the parity bit that
+Blackwell words keep at bit 59.
+
+What it did not settle: a Form *value* still means different things in the five modes, in `SHDCCP-EINSTEIN-2` and in
+Owl's FORM split. The position is common, the meaning comes from the declared Kind.

@@ -6,7 +6,7 @@ Each Layer 2 binding mounts this repository as a git submodule at `./spec`:
 
 ```sh
 git submodule add https://github.com/SHD-CCP/geometric-engine-spec spec
-git -C spec checkout v0.1.0
+git -C spec checkout v0.2.0
 ```
 
 Every conformance runner looks for the spec in this order:
@@ -54,9 +54,9 @@ In this staging repository, CI checks each runner against both cases with [`scri
 A binding that passes every normative suite may show this line in its README:
 
 ```text
-SHD-CCP Spec v0.1.0: CONFORMANT
+SHD-CCP Spec v0.2.0: CONFORMANT
 ```
 
 The binding may then publish to its package registry. Re-certify on every spec release.
 
-Draft suites do not change the line (rule 2). The C runner prints it at the end of its run and counts any failing draft suites after it, for example `SHD-CCP Spec v0.1.0: CONFORMANT (draft suites failing: 1)`; the run still exits non-zero.
+Draft suites do not change the line (rule 2). The C runner prints it at the end of its run and counts any failing draft suites after it, for example `SHD-CCP Spec v0.2.0: CONFORMANT (draft suites failing: 1)`; the run still exits non-zero.

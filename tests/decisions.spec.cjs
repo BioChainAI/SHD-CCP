@@ -52,7 +52,7 @@ test('each of the five form paths draws its solid and shows its claims', async (
 test('D1 option paths compute collisions and reference-word readings', async ({ page }) => {
   const errors = await open(page, '#/decisions/D1');
   await expect(page.locator('.steps li')).toHaveCount(7);
-  await expect(page.locator('.steps li.done')).toHaveCount(6);
+  await expect(page.locator('.steps li.done')).toHaveCount(7);
   const expected = {
     A: ['5/5', '5/5', '4/4', '0/1', '0/8'],
     B: ['0/5', '0/5', '0/4', '1/1', '8/8'],

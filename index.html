@@ -321,7 +321,7 @@
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/test_vectors/einstein_tiles_forms_0_15.json" target="_blank" rel="noopener">Golden vectors · Forms 0–15</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md" target="_blank" rel="noopener">RFC 07 · <code>shdccp/2</code> stream packet</a>
                 <a href="manual/">SHD-CCP Manual</a>
-                <p class="module-sources-note">The seven stages and four-slab field layout are this guide’s teaching model. Draft RFC 01 pins only two fields so far: the South Halo (bits 56–63) and the Form ID (bits 36–39). RFC 07’s <code>shdccp/2</code> stream packet is a different 64-bit word.</p>
+                <p class="module-sources-note">The seven stages and four-slab field layout are this guide’s teaching model. Draft RFC 01 pins only two fields so far: the Form ID (bits 60–63) and the South Halo (bits 52–59). RFC 07’s <code>shdccp/2</code> stream packet is a different 64-bit word.</p>
             </aside>
         </section>
 
@@ -568,7 +568,7 @@
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/base_64bit_tile.json" target="_blank" rel="noopener">Tile bounds &amp; Form ID header</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/01_Incubator_Experimental/proposed_pointers/kernel_0x4_voxel_cube.json" target="_blank" rel="noopener">Form 0x4 · Voxel Cube kernel (incubator)</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/test_vectors/einstein_tiles_forms_0_15.json" target="_blank" rel="noopener">Golden vectors · Forms 0–15</a>
-                <p class="module-sources-note">The four field views, the slab layout and the 2D kernel masks are teaching models; no specification defines them yet. The draft sources also disagree on where the Form ID sits: RFC 01 uses bits 36–39 and the Kernel Ontology header uses bits 60–63, a conflict both mark as open.</p>
+                <p class="module-sources-note">The four field views, the slab layout and the 2D kernel masks are teaching models; no specification defines them yet. The Form ID sits at bits 60–63 in both RFC 01 and the Kernel Ontology header, as decided on 2026-12-12 (D1).</p>
             </aside>
         </section>
 

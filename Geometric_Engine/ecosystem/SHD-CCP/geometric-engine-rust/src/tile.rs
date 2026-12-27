@@ -1,8 +1,8 @@
-//! 64-bit Einstein Tile (RFC 01, draft layout): Form ID bits 36-39, South Halo bits 56-63.
+//! 64-bit Einstein Tile (RFC 01, draft layout): Form ID bits 60-63, South Halo bits 52-59.
 
-pub const FORM_ID_SHIFT: u32 = 36;
+pub const FORM_ID_SHIFT: u32 = 60;
 pub const FORM_ID_MASK: u64 = 0xF << FORM_ID_SHIFT;
-pub const SOUTH_HALO_SHIFT: u32 = 56;
+pub const SOUTH_HALO_SHIFT: u32 = 52;
 pub const SOUTH_HALO_MASK: u64 = 0xFF << SOUTH_HALO_SHIFT;
 pub const PAYLOAD_MASK: u64 = !(FORM_ID_MASK | SOUTH_HALO_MASK);
 
@@ -28,7 +28,7 @@ impl EinsteinTile {
 
     #[inline]
     pub const fn south_halo(self) -> u8 {
-        (self.0 >> SOUTH_HALO_SHIFT) as u8
+        ((self.0 >> SOUTH_HALO_SHIFT) & 0xFF) as u8
     }
 
     #[inline]
@@ -45,6 +45,7 @@ mod tests {
     fn round_trip() {
         let t = EinsteinTile::pack(5, 0xA5, 0x01_2345_6789).unwrap();
         assert_eq!((t.form_id(), t.south_halo(), t.payload()), (5, 0xA5, 0x01_2345_6789));
+        assert_eq!(t.0, 0x5A50_0001_2345_6789);
         assert!(EinsteinTile::pack(16, 0, 0).is_none());
         assert!(EinsteinTile::pack(0, 0, FORM_ID_MASK).is_none());
     }

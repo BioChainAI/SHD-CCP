@@ -1,6 +1,6 @@
 {
   "suite": "handshake_alignment",
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "rfc": "06",
   "status": "pending",
   "description": "Frame-free quadrance signatures and Horn quaternion vectors.",

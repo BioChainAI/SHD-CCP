@@ -7,8 +7,9 @@ defmodule GeometricEngineTest do
 
   test "tile round trip" do
     t = Tile.pack(5, 0xA5, 0x01_2345_6789)
+    assert t == 0x5A50_0001_2345_6789
     assert Tile.unpack(t) == %{form_id: 5, south_halo: 0xA5, payload: 0x01_2345_6789}
-    assert_raise FunctionClauseError, fn -> Tile.pack(0, 0, 0xF <<< 36) end
+    assert_raise FunctionClauseError, fn -> Tile.pack(0, 0, 0xF <<< 60) end
   end
 
   test "crt round trip" do

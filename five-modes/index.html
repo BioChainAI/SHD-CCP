@@ -294,7 +294,7 @@
 <section id="open" class="panel">
   <h2><span class="num">7</span> Open questions and limits</h2>
   <ol class="open-list">
-    <li><strong>Where the Form nibble sits.</strong> The Kernel Ontology puts it at bits 60–63 (used on this page). Draft RFC 01 uses 36–39; the SHD-CCP-core / Geometric-Labs <code>tile_codec.py</code> uses 40–43. The mode table depends only on the value, so it holds wherever the nibble lands; the default kernels would be re-laid out.</li>
+    <li><strong>Where the Form nibble sits: settled.</strong> Decision D1 (2026-12-12) puts it at bits 60–63, as on this page. Draft RFC 01 and SHD-CCP-core’s <code>SHDCCP-EINSTEIN-2</code> have moved there. Older tiles with the Form at 40–43 are Carrier Kind 8, <code>EINSTEIN1_TILES</code>. A value’s meaning still depends on the declared Kind.</li>
     <li><strong>RFC 07 <code>shdccp/2</code> packets</strong> put form 9 at bits 60–63, which would read as Meaning. Under this proposal a <code>shdccp/2</code> stream is Mode V by stream kind: open the envelope, don’t apply the tile modes to its words.</li>
     <li><strong>Owl Academy’s FORM split</strong> reads the same nibble as a single shape or gate. The two readings cannot share a stream word by word; they share envelopes.</li>
     <li><strong>RFC 04 geometry.</strong> RFC 04 places the twelve engines on a cuboctahedral shell; dodecahedron face centres form an icosahedron. The count agrees, the shape does not yet. Face numbering on this page is its own.</li>

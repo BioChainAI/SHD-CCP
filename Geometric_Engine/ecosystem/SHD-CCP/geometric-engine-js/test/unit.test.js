@@ -5,6 +5,7 @@ import { crt, tile, tqf } from "../src/index.js";
 
 test("tile round trip", () => {
   const t = tile.pack(5, 0xa5, 0x0123456789n);
+  assert.equal(t, 0x5a50000123456789n);
   assert.equal(tile.formId(t), 5);
   assert.equal(tile.southHalo(t), 0xa5);
   assert.equal(tile.payload(t), 0x0123456789n);

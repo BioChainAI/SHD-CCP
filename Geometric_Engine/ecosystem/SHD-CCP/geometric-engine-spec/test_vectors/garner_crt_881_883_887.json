@@ -1,6 +1,6 @@
 {
   "suite": "garner_crt_881_883_887",
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "rfc": "02",
   "status": "normative",
   "description": "Cubic index round trips over [0, 690017701): encode(n) == residues and decode(residues) == n.",

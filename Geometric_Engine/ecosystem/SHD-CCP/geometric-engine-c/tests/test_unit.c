@@ -9,6 +9,7 @@ int main(void) {
     ge_tile_t t;
     CHECK(ge_tile_pack(5, 0xA5, 0x0123456789ull, &t));
     CHECK(ge_tile_form_id(t) == 5 && ge_tile_south_halo(t) == 0xA5 && ge_tile_payload(t) == 0x0123456789ull);
+    CHECK(t == 0x5A50000123456789ull);
     CHECK(!ge_tile_pack(16, 0, 0, &t));
     CHECK(!ge_tile_pack(0, 0, GE_FORM_ID_MASK, &t));
 

@@ -8,6 +8,7 @@ class UnitTest {
     @Test
     void tileRoundTrip() {
         long t = EinsteinTile.pack(5, 0xA5, 0x01_2345_6789L);
+        assertEquals(0x5A50_0001_2345_6789L, t);
         assertEquals(5, EinsteinTile.formId(t));
         assertEquals(0xA5, EinsteinTile.southHalo(t));
         assertEquals(0x01_2345_6789L, EinsteinTile.payload(t));

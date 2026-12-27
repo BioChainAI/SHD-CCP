@@ -93,7 +93,7 @@ def einstein_tiles():
         records.append((t, f["form_id"], f["south_halo"], f["payload"]))
     doc = _envelope(
         "einstein_tiles_forms_0_15", "01", "draft",
-        "Field extraction for the pinned draft fields (Form ID bits 36-39, South Halo bits 56-63); "
+        "Field extraction for the pinned draft fields (Form ID bits 60-63, South Halo bits 52-59); "
         "all remaining bits are reported as opaque payload.",
         TILE_FIELDS, cases)
     return doc, records
