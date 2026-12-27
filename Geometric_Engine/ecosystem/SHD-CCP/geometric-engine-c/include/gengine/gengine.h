@@ -14,20 +14,20 @@
 extern "C" {
 #endif
 
-#define GENGINE_SPEC_VERSION "0.1.0"
+#define GENGINE_SPEC_VERSION "0.2.0"
 
 /* ── 64-bit Einstein Tile (RFC 01, draft layout) ────────────────────────── */
 
 typedef uint64_t ge_tile_t;
 
-#define GE_FORM_ID_SHIFT    36
+#define GE_FORM_ID_SHIFT    60
 #define GE_FORM_ID_MASK     ((uint64_t)0xF << GE_FORM_ID_SHIFT)
-#define GE_SOUTH_HALO_SHIFT 56
+#define GE_SOUTH_HALO_SHIFT 52
 #define GE_SOUTH_HALO_MASK  ((uint64_t)0xFF << GE_SOUTH_HALO_SHIFT)
 #define GE_PAYLOAD_MASK     (~(GE_FORM_ID_MASK | GE_SOUTH_HALO_MASK))
 
 static inline unsigned ge_tile_form_id(ge_tile_t t) { return (unsigned)((t >> GE_FORM_ID_SHIFT) & 0xF); }
-static inline unsigned ge_tile_south_halo(ge_tile_t t) { return (unsigned)(t >> GE_SOUTH_HALO_SHIFT); }
+static inline unsigned ge_tile_south_halo(ge_tile_t t) { return (unsigned)((t >> GE_SOUTH_HALO_SHIFT) & 0xFF); }
 static inline uint64_t ge_tile_payload(ge_tile_t t) { return t & GE_PAYLOAD_MASK; }
 
 /* Returns false if any argument is out of range or the payload overlaps reserved bits. */

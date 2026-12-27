@@ -90,8 +90,10 @@ It then locks the layout by storing the SHA-256 of `Bit_Allocation`. The linter 
 | Under validation | `kernel_0x8_holographic_triplet_concept_vector`: `[COMPUTED]` |
 | Incubator | 7 `[OPEN]` stubs for the kernels named in the architecture: 0x0, 0x1, 0x3, 0x4, 0x6, 0x8 geodesic icosahedron, 0xC; and 4 `[HEURISTIC]` default-mode kernels: 0x1 Tetrahedral Signal, 0x4 Octree Cube Address, 0xC Dodecahedral Engine State, 0xF Octahedral Carrier |
 
-## Open decision: Form ID position
+## Form ID position
 
-This registry puts the Form ID header at **bits 60–63**, as the kernel architecture specifies. The draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) and the golden vectors, taken from the Geometric Engine tutorial, put it at **bits 36–39**, with the South Halo at 56–63. Those placements overlap the header. The SHD-CCP-core / Geometric-Labs `tile_codec.py` uses **bits 40–43**. One convention has to win, and then the other side must be updated. The five modes depend only on the Form ID value, so they hold whichever position wins. The header position is a single setting, `header.bits` in `base_64bit_tile.json`.
+The Form ID header is at **bits 60–63** in every tile layout, by decision [D1](../decisions/D1-form-id-position/README.md) (2026-12-12). The draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) (0.2.0) has it there with the South Halo at 52–59, and so does `SHDCCP-EINSTEIN-2`, the tile that SHD-CCP-core, Geometric-Labs and Ebayednoob write. Tiles written under `SHDCCP-EINSTEIN-1` (Form ID at 40–43) stay readable as Carrier Kind 8, `EINSTEIN1_TILES`.
+
+One position does not make one layout. Form 0x1 is the Tetrahedral Signal kernel here and the Hurwitz core in `SHDCCP-EINSTEIN-2`, so a stream still has to declare its Kind ([`stream_interop.md`](00_Ontology_Core/stream_interop.md)). An interactive map of all the layouts is on the [Kernel Layout page](https://biochainai.github.io/Ebayednoob/Pages/Kernel%20Layout/).
 
 The `shdccp/2` stream packet also carries a 4-bit value at bits 60–63, always 9, but it is neither a kernel of this registry nor an RFC 01 tile. It is specified by RFC 07 in [BioChainAI/SHD-CCP-core](https://github.com/BioChainAI/SHD-CCP-core), and [RFC 07 section 14](https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md#14-identifiers-that-cannot-be-read-as-one-another-non-normative) explains why these 64-bit words cannot be read as one another.

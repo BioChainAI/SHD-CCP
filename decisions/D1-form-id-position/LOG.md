@@ -4,6 +4,7 @@ Newest first. Each entry: date, what happened, where it is recorded.
 
 | Date | Entry | Where |
 | :--- | :--- | :--- |
+| 2026-12-27 | Migration steps 1–4 carried out at Hermes's request: old layout registered as Kind 8 `EINSTEIN1_TILES`, new layout `SHDCCP-EINSTEIN-2` as Kind 9, RFC 01 amended to 0.2.0, claims updated. | README, "Migration record" |
 | 2026-12-12 | **Decided: option A, bits 60–63**, chosen by Hermes (the recommended option). Status `[DECIDED]`. Next: migration steps 1–4 in the README. | This folder; `/decisions/#/decisions/D1` |
 | 2026-12-11 | Decision path created: methodology (7 steps), census frozen in `form_claims.json`, steps 1–5 run and recorded in the README. Steps 6–7 not started. Status stays `[OPEN]`. | This folder; `00_Ontology_Core/form_claims.json`; `/decisions/#/decisions/D1` |
 | 2026-12-11 | Progress map recommends bits 60–63, with the verse reference in Address mode. | Geometric Scripture progress map, "Open issues" |

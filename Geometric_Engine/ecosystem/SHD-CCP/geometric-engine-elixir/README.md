@@ -3,7 +3,7 @@
 **Layer 2: Erlang / Elixir (BEAM / OTP) binding** of the SHD-CCP Geometric Engine. Will publish to **Hex.pm**.
 
 ```text
-SHD-CCP Spec v0.1.0: CONFORMANT
+SHD-CCP Spec v0.2.0: CONFORMANT
 ```
 
 ## Implemented

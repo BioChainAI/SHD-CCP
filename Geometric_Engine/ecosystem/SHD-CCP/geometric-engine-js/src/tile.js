@@ -1,9 +1,9 @@
-// 64-bit Einstein Tile (RFC 01, draft layout): Form ID bits 36-39, South Halo bits 56-63.
+// 64-bit Einstein Tile (RFC 01, draft layout): Form ID bits 60-63, South Halo bits 52-59.
 
 export const TILE_MASK = (1n << 64n) - 1n;
-export const FORM_ID_SHIFT = 36n;
+export const FORM_ID_SHIFT = 60n;
 export const FORM_ID_MASK = 0xfn << FORM_ID_SHIFT;
-export const SOUTH_HALO_SHIFT = 56n;
+export const SOUTH_HALO_SHIFT = 52n;
 export const SOUTH_HALO_MASK = 0xffn << SOUTH_HALO_SHIFT;
 export const PAYLOAD_MASK = TILE_MASK & ~(FORM_ID_MASK | SOUTH_HALO_MASK);
 
@@ -15,7 +15,7 @@ function checkTile(tile) {
 }
 
 export const formId = (tile) => Number((checkTile(tile) >> FORM_ID_SHIFT) & 0xfn);
-export const southHalo = (tile) => Number(checkTile(tile) >> SOUTH_HALO_SHIFT);
+export const southHalo = (tile) => Number((checkTile(tile) >> SOUTH_HALO_SHIFT) & 0xffn);
 export const payload = (tile) => checkTile(tile) & PAYLOAD_MASK;
 
 export function pack(form, halo, body) {

@@ -3,7 +3,7 @@
 **Layer 2: C99 / C11, bare-metal and embedded binding** of the SHD-CCP Geometric Engine. Will publish to **CMake / vcpkg / Conan**.
 
 ```text
-SHD-CCP Spec v0.1.0: CONFORMANT
+SHD-CCP Spec v0.2.0: CONFORMANT
 ```
 
 ## Implemented

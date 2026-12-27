@@ -8,7 +8,7 @@
     "name": "Form_ID_Header",
     "bits": [60, 63],
     "type": "multiplexer",
-    "note": "Every kernel MUST place its Form ID here, so a decoder can read it before it knows the layout. OPEN: the draft RFC 01 in Geometric_Engine/ecosystem puts Form ID at bits 36-39 and the South Halo at 56-63. The SHD-CCP-core / Geometric-Labs tile_codec puts it at 40-43. The two must be reconciled. The five canonical modes are defined on the Form ID value, so they hold wherever the nibble finally sits."
+    "note": "Every kernel MUST place its Form ID here, so a decoder can read it before it knows the layout. SETTLED by decision D1 (decisions/D1-form-id-position, 2026-12-12, option A): RFC 01 0.2.0, SHDCCP-EINSTEIN-2 and Owl text_to_codex moved their Form ID to bits 60-63. SHDCCP-EINSTEIN-1 (bits 40-43) remains readable as carrier kind 8, EINSTEIN1_TILES. The position is shared; the meaning of a value still depends on the stream's declared Kind."
   },
   "form_id_range": [0, 15],
   "modes_spec": "five_canonical_modes.md",

@@ -3,7 +3,7 @@
 **Layer 2: Java 21+ / JVM binding** of the SHD-CCP Geometric Engine. Will publish to **Maven Central (`io.github.shd-ccp:geometric-engine`)**.
 
 ```text
-SHD-CCP Spec v0.1.0: CONFORMANT
+SHD-CCP Spec v0.2.0: CONFORMANT
 ```
 
 ## Implemented

@@ -1,15 +1,15 @@
 package io.github.shdccp.gengine;
 
 /**
- * 64-bit Einstein Tile (RFC 01, draft layout): Form ID bits 36-39, South Halo bits 56-63.
+ * 64-bit Einstein Tile (RFC 01, draft layout): Form ID bits 60-63, South Halo bits 52-59.
  *
  * <p>Tiles are carried as primitive {@code long}s; every accessor is static so hot paths never
  * allocate.
  */
 public final class EinsteinTile {
-    public static final int FORM_ID_SHIFT = 36;
+    public static final int FORM_ID_SHIFT = 60;
     public static final long FORM_ID_MASK = 0xFL << FORM_ID_SHIFT;
-    public static final int SOUTH_HALO_SHIFT = 56;
+    public static final int SOUTH_HALO_SHIFT = 52;
     public static final long SOUTH_HALO_MASK = 0xFFL << SOUTH_HALO_SHIFT;
     public static final long PAYLOAD_MASK = ~(FORM_ID_MASK | SOUTH_HALO_MASK);
 
@@ -20,7 +20,7 @@ public final class EinsteinTile {
     }
 
     public static int southHalo(long tile) {
-        return (int) (tile >>> SOUTH_HALO_SHIFT);
+        return (int) ((tile >>> SOUTH_HALO_SHIFT) & 0xFF);
     }
 
     public static long payload(long tile) {

@@ -2,8 +2,8 @@
 
 DRAFT LAYOUT. Only two fields are pinned so far:
 
-    bits 56-63  South Halo  (top byte; cheap L1 pre-filter via ``tile >> 56``)
-    bits 36-39  Form ID     (0-15, master routing switch)
+    bits 60-63  Form ID     (0-15, master routing switch; the first hex digit)
+    bits 52-59  South Halo  (cheap L1 pre-filter; ``tile >> 52`` gives Form ID and halo)
 
 Every other bit is reported as an opaque ``payload`` until RFC 01 fixes the
 Gate Byte and the per-Form field structures.
@@ -12,10 +12,10 @@ Gate Byte and the per-Form field structures.
 TILE_BITS = 64
 TILE_MASK = (1 << TILE_BITS) - 1
 
-FORM_ID_SHIFT = 36
+FORM_ID_SHIFT = 60
 FORM_ID_MASK = 0xF << FORM_ID_SHIFT
 
-SOUTH_HALO_SHIFT = 56
+SOUTH_HALO_SHIFT = 52
 SOUTH_HALO_MASK = 0xFF << SOUTH_HALO_SHIFT
 
 PAYLOAD_MASK = TILE_MASK & ~(FORM_ID_MASK | SOUTH_HALO_MASK)
@@ -32,7 +32,7 @@ def form_id(tile: int) -> int:
 
 
 def south_halo(tile: int) -> int:
-    return _check_tile(tile) >> SOUTH_HALO_SHIFT
+    return (_check_tile(tile) >> SOUTH_HALO_SHIFT) & 0xFF
 
 
 def payload(tile: int) -> int:

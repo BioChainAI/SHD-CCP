@@ -3,7 +3,7 @@
 **Layer 1: the canonical reference implementation.** It provides the Python verification suite, the golden test-vector generator for [`geometric-engine-spec`](../geometric-engine-spec), and the reference algorithms that every binding ports. To port the engine to a new language or hardware target, start by reading this repository.
 
 ```text
-SHD-CCP Spec v0.1.0: CONFORMANT
+SHD-CCP Spec v0.2.0: CONFORMANT
 ```
 
 ## Modules

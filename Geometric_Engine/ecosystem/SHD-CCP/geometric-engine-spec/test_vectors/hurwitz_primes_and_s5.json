@@ -1,6 +1,6 @@
 {
   "suite": "hurwitz_primes_and_s5",
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "rfc": "02",
   "status": "pending",
   "description": "94 4D Hurwitz prime nodes and S5 reduced words up to depth 8.",

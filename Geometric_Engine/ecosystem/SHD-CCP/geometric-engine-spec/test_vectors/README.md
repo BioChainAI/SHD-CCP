@@ -11,7 +11,7 @@ Every `*.json` file validates against [`schema.json`](schema.json):
 ```json
 {
   "suite": "garner_crt_881_883_887",
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "rfc": "02",
   "status": "normative | draft | pending",
   "description": "...",

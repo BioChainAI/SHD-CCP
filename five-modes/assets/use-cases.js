@@ -121,7 +121,7 @@
           preset: { Frame: 1, Kind: 4, Sequence: 0, Carried_Payload: 0x4A4F484E } },
         { mode: 5, title: 'A home for new namespaces',
           text: 'All sixteen Form values are already claimed somewhere. New kinds of data, such as the Hyperbolic Lexicon’s LVOCAB/1 records or a scripture verse codec, get a 10-bit Kind in a registry above the word instead.',
-          how: '1022 usable Kinds (0 and 1023 reserved). Kind 5 here is a hypothetical next entry; only 1–4 are registered.',
+          how: '1022 usable Kinds (0 and 1023 reserved). Kind 5 here is a hypothetical next entry; only 1–4, 8 and 9 are registered.',
           preset: { Frame: 0, Kind: 5, Sequence: 1, Carried_Payload: 0x00010203 } },
         { mode: 5, title: 'Tunnel legacy 32-bit values',
           text: 'Vendor or legacy 32-bit readings ride as Carried_Payload, with Kind naming the source format and Sequence giving order, without spending a Form ID.',

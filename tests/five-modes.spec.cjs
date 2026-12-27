@@ -20,6 +20,14 @@ async function open(page) {
   return errors;
 }
 
+test('the page and carrier_kinds.json register the same Kinds', async ({ page }) => {
+  await open(page);
+  const [here, spec] = await page.evaluate(async () => [window.FiveModes.KINDS,
+    (await (await fetch('/SHD-CCP_Kernel_Ontology/00_Ontology_Core/carrier_kinds.json')).json()).kinds]);
+  const pick = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [v.name, v.body, v.rowParity ?? v.row_parity]]));
+  expect(pick(here)).toEqual(pick(spec));
+});
+
 test('codec matches the Python reference', async ({ page }) => {
   await open(page);
   const out = await page.evaluate(([packed, sealed]) => {

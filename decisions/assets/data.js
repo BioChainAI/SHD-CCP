@@ -20,7 +20,7 @@
         { family: 'Carrier envelope headers', home: '60-63', form: 0xF, source: 'sealed reference mix, segment 2', hex: 'F402000100000012' },
         { family: 'Carrier envelope headers', home: '60-63', form: 0xF, source: 'sealed reference mix, segment 3', hex: 'F403000200000020' },
         { family: 'Carrier envelope headers', home: '60-63', form: 0xF, source: 'sealed reference mix, segment 4', hex: 'F40400030000004E' },
-        { family: 'SHDCCP-EINSTEIN-1 golden', home: '40-43', form: 0x1, source: 'SHD-CCP-core spec/golden_vectors.json, form1_sample', hex: '69A5412304112233' },
+        { family: 'SHDCCP-EINSTEIN-1 golden', home: '40-43', form: 0x1, source: 'SHD-CCP-core spec/golden_vectors_v1.json, form1_sample', hex: '69A5412304112233' },
         { family: 'BIBLE-VERSE-1 examples', home: '40-43', form: 0x2, source: 'Gen 1:1, MT, Leningrad', hex: '00C0521000C1397A' },
         { family: 'BIBLE-VERSE-1 examples', home: '40-43', form: 0x2, source: 'Gen 1:1 token 1', hex: '00A0521000D13D7B' },
         { family: 'BIBLE-VERSE-1 examples', home: '40-43', form: 0x2, source: 'John 1:1, GNT critical', hex: '00C802501756A23A' },
@@ -57,8 +57,8 @@
                 ['Measure reach', 'Count agreeing layouts, codecs and specs to change, golden vectors to regenerate; count published data separately from code.', 'done'],
                 ['Measure collisions', 'List the fields of other layouts each option overlaps (computed live below from form_claims.json).', 'done'],
                 ['Run the reference words', 'Read words of every family under every option. This cannot pick a winner; it shows that a wrong reader accepts a foreign word 1 time in 16.', 'done'],
-                ['Prototype the two leading options', 'Superseded by the decision: prototyping now runs under option A only, as the first migration step (re-lay out EINSTEIN-1 and BIBLE-VERSE-1).', 'todo'],
-                ['Write the decision record', 'Done 2026-12-12: Hermes chose A, bits 60–63. Recorded in the D1 README and LOG. Next: amend RFC 01; losing layouts become Carrier Kinds.', 'done'],
+                ['Prototype the two leading options', 'Superseded by the decision, and then done under option A only (2026-12-27): EINSTEIN-1 was re-laid out as SHDCCP-EINSTEIN-2 and RFC 01 amended; the verse tile was already at 60–63.', 'done'],
+                ['Write the decision record', 'Done 2026-12-12: Hermes chose A, bits 60–63. Recorded in the D1 README and LOG. Migrated 2026-12-27: RFC 01 0.2.0, and the old layout is Carrier Kind 8.', 'done'],
             ],
         },
         {
@@ -118,6 +118,7 @@
 
     // Mirrors the LOG.md files, newest first.
     const LOG = [
+        { date: '2026-12-27', path: 'D1', text: 'Migration carried out: SHDCCP-EINSTEIN-1 is Carrier Kind 8 (EINSTEIN1_TILES), SHDCCP-EINSTEIN-2 is Kind 9, RFC 01 is 0.2.0 with the Form at 60–63.' },
         { date: '2026-12-12', path: 'D4', text: 'Decided: option A, open forks with a curated default, chosen by Hermes.' },
         { date: '2026-12-12', path: 'D3', text: 'Decided: option B, Genesis 1–11 and John 1 plus Psalm 119, Lamentations 1 and Jeremiah 10, chosen by Hermes.' },
         { date: '2026-12-12', path: 'D2', text: 'Decided: option A, CC BY-SA sources in separate chains, chosen by Hermes.' },

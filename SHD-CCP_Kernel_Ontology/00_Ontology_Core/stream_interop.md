@@ -4,13 +4,16 @@
 
 ## The problem
 
-Three readings of a 64-bit word are in use, and the same word means different things under each:
+Four readings of a 64-bit word are in use, and the same word means different things under each:
 
 | Reading | Where | Form nibble | Per-word check |
 | :--- | :--- | :--- | :--- |
 | Five canonical modes | this registry | 0x0–0xF → five modes | none (all 60 bits are payload) |
 | `shdccp/2` (RFC 07) | Owl Academy, BioChain-AI, Lexicon Explorer | always 9 (crystal) | even parity over all 64 bits (bit 59) |
 | Owl FORM split | Owl Mind's Eye, codex packets | 0–7 geometry (1–5 the solids), 8–15 gates | even parity, same as `shdccp/2` |
+| `SHDCCP-EINSTEIN-2` | SHD-CCP-core, Geometric-Labs, Kernel-Registry, PolyShard-Agent, Polycentric-Orchestrator, Ebayednoob | 16 Forms of its own (0x1 Hurwitz core, 0x2 prime triplet, …) | none (all 64 bits are fields) |
+
+All four put the Form nibble at bits 60–63 since decision [D1](../../decisions/D1-form-id-position/README.md), so every reader finds it in the same place. The value still means something different under each reading, which is why the stream has to declare one.
 
 Words can't be told apart one at a time:
 - A single bit of word-level parity would be the only spare signal, but flipping one bit would turn one family into the other.
@@ -42,6 +45,9 @@ Kinds are registered in [`carrier_kinds.json`](carrier_kinds.json):
 | 2 | SHDCCP2_STREAM | an RFC 07 framed stream as binary, re-hexed in canonical case on the way out | no |
 | 3 | BLACKWELL_WORDS | Blackwell words, each with even parity | yes |
 | 4 | LEXICON2_TEXT | Owl Academy `LEXICON/2` text, UTF-8 | no |
+| 5–7 | *(held)* | proposed scripture Kinds, see [`decisions/forms`](../../decisions/forms/README.md); not registered | – |
+| 8 | EINSTEIN1_TILES | `SHDCCP-EINSTEIN-1` tiles, Form ID at bits 40–43. Superseded: old tiles are read here, new ones are not written | no |
+| 9 | EINSTEIN2_TILES | `SHDCCP-EINSTEIN-2` tiles, Form ID at bits 60–63 | no |
 
 ## Dual parity
 
@@ -56,6 +62,7 @@ In a BLACKWELL_WORDS segment the two checks form a 2D parity grid. The row with 
 
 - **Owl Academy / `shdccp/2`.** A stream goes in and comes out byte for byte, so Owl's own strict verifier still passes on what comes out. Owl's code never needs to know about the five modes.
 - **Five-modes tiles.** They travel next to Blackwell data with no change to their layout. The header word is itself a valid Carrier tile, so a five-modes reader sees the envelope as Mode V framing.
+- **Einstein Tiles.** Tiles written before D1 stay readable as `EINSTEIN1_TILES`. A reader converts one without loss by moving its sixth hex digit to the front: `69a5412304112233` becomes `169a542304112233`.
 - **Lexicon Explorer.** The Ezekiel lexicon's `shdccp/2` chain and its `LEXICON/2` text can ship together in one envelope, as kinds 2 and 4, alongside any verse tiles in Meaning mode.
 
 ## Limits

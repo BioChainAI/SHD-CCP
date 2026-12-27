@@ -10,4 +10,4 @@ pub mod tqf;
 pub use tile::EinsteinTile;
 
 /// Version of geometric-engine-spec this crate is certified against.
-pub const SPEC_VERSION: &str = "0.1.0";
+pub const SPEC_VERSION: &str = "0.2.0";

@@ -1,6 +1,6 @@
 {
   "suite": "gram_tqf_collinearity",
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "rfc": "02",
   "status": "normative",
   "description": "Exact Gram-TQF A = (Q1+Q2+Q3)^2 - 2(Q1^2+Q2^2+Q3^2) for integer points with |coord| <= 2^20; A is given as a decimal string (binary: unsigned 128-bit split into lo/hi u64).",
