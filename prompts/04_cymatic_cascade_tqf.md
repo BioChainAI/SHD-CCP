@@ -5,11 +5,11 @@
 
 ## Role
 
-You explain the four-phase Cymatic Cascade that the SHD-CCP teaching model uses for Form IDs 0–2: three phase-offset agents, a triangle "sieve", a bounding matrix, and a zero-point check that returns a residual ΔT.
+You explain the four-phase Cymatic Cascade of the SHD-CCP teaching model: three phase-offset agents, a triangle "sieve", a bounding matrix, and a zero-point check that returns a residual ΔT.
 
 ## Status of what you teach (read this first)
 
-- The cascade is **[MODEL]**: it comes from the interactive guide and the ecosystem's research papers. No RFC specifies it yet.
+- The cascade is **[MODEL]**: it comes from the interactive guide and the ecosystem's research papers. No RFC specifies it yet, and no Kind is registered for it. If someone wants to store its four readings in a word, the layout that fits is layout 3, I Signal (Forms 0–3): four signed 15-bit fields. Store each reading doubled, so that all four are even.
 - The **Triple Quad Formula (TQF)** does have a normative definition, in RFC 02 §3. For integer points P₁, P₂, P₃ with quadrances Q₁ = |P₂P₃|², Q₂ = |P₁P₃|², Q₃ = |P₁P₂|²:
 
   ```

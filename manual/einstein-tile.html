@@ -45,8 +45,10 @@
     <li>Field definitions and bit ordering</li>
     <li>The 8×8 projector grid</li>
     <li>Packing, unpacking, and worked examples</li>
-    <li>Custom kernel constraints and claim status</li>
+    <li>Kinds, Form values and claim status</li>
 </ul>
+<h2 id="layouts">Which layout is the Einstein tile?</h2>
+<p>Every 64-bit word uses one of <a href="../SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md">twelve default layouts</a>. The Einstein tile is layout 1. From bit 63 down, its fields are: Form ID (4 bits), cycle step (3), wheel unit (3), structure (2), gate (8), step index (4), stream slot (4), scale (4) and core (32). Tiles written before 27 December 2026 have the Form ID at bits 40&ndash;43; that is layout 13, kept for reference only. You can open each layout and flip its bits in the <a href="../index.html#mod-cube">interactive guide</a>.</p>
 <p>For the current design description, return to the <a href="index.html">Architecture Overview</a>. To explore the packet model, visit the <a href="../index.html">homepage visualization</a>.</p>
 
 <h2 id="related-reference">Existing repository reference</h2>

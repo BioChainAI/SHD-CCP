@@ -132,4 +132,4 @@ def test_the_claims_registry_lists_every_default_layout():
     claims = json.loads((ly.ont.CORE / "form_claims.json").read_text())["layouts"]
     live = {x["default_layout"] for x in claims if "default_layout" in x}
     assert live == {f"{x['number']}" for x in ly.SPEC["layouts"][:2] + ly.SPEC["layouts"][7:]} | {"3-7"}
-    assert all("default_layout" in x or "superseded_by" in x or x.get("teaching_only") for x in claims)
+    assert all("default_layout" in x or "superseded_by" in x for x in claims)

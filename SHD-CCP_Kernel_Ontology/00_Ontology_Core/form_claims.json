@@ -29,7 +29,7 @@
     { "id": "verse", "default_layout": "9", "name": "Verse tile (BIBLE_VERSE_ADDRESS)", "form": [60, 63], "fields": [["rz", 0, 9], ["ry", 10, 19], ["rx", 20, 29], ["zero", 30, 35], ["witness", 36, 39], ["scheme", 40, 43], ["zero", 44, 47], ["gate", 48, 55], ["zero", 56, 59]], "users": ["Ebayednoob Pages/Abrahamic Cube/scripture/", "BioChain-AI scripture-geometry-explorer"] },
     { "id": "style-word", "default_layout": "11", "name": "Style word (carrier kind 10)", "form": [60, 63], "fields": [["amp", 0, 2], ["freq", 3, 7], ["amount", 8, 17], ["on", 18, 18], ["style", 19, 23], ["core", 24, 55], ["spin", 56, 58], ["parity", 59, 59]], "users": ["Ebayednoob Pages/Geometric Semiotics/"] },
     { "id": "style-link", "default_layout": "12", "name": "Style link (carrier kind 10)", "form": [60, 63], "fields": [["back", 0, 7], ["amount", 8, 17], ["on", 18, 18], ["style", 19, 23], ["to", 24, 39], ["from", 40, 55], ["reserved", 56, 58], ["parity", 59, 59]], "users": ["SHD-CCP Agent_Tooling/layouts.py", "Ebayednoob Pages/Geometric Semiotics/"] },
-    { "id": "z-slabs", "teaching_only": true, "name": "Explainer Z-slabs (toroidal mode)", "form": [44, 47], "fields": [], "users": ["SHD-CCP assets/explainer.js (teaching page)"] }
+    { "id": "z-slabs", "superseded_by": "five-modes", "name": "Explainer Z-slabs before 2026-12-28 (toroidal mode)", "form": [44, 47], "fields": [], "users": ["SHD-CCP assets/explainer.js (teaching page)"] }
   ],
   "claims": [
     { "form": 0, "position": "60-63", "consumer": "Five modes", "name": "Mode I Signal (no kernel yet)" },
