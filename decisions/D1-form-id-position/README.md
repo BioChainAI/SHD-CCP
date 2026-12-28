@@ -127,5 +127,7 @@ What it cost: the South Halo is no longer the top byte. A halo filter reads `(wo
 gives the Form and the halo together. `SHDCCP-EINSTEIN-2` uses all 64 bits, so it has no room for the parity bit that
 Blackwell words keep at bit 59.
 
+**Update, 2026-12-28.** The [twelve default layouts](../../SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md) are now fixed, and `EINSTEIN1_TILES` is the legacy layout, kept for reference only.
+
 What it did not settle: a Form *value* still means different things in the five modes, in `SHDCCP-EINSTEIN-2` and in
 Owl's FORM split. The position is common, the meaning comes from the declared Kind.

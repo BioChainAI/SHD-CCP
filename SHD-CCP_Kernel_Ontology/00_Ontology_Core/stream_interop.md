@@ -46,8 +46,11 @@ Kinds are registered in [`carrier_kinds.json`](carrier_kinds.json):
 | 3 | BLACKWELL_WORDS | Blackwell words, each with even parity | yes |
 | 4 | LEXICON2_TEXT | Owl Academy `LEXICON/2` text, UTF-8 | no |
 | 5–7 | *(held)* | proposed scripture Kinds, see [`decisions/forms`](../../decisions/forms/README.md); not registered | – |
-| 8 | EINSTEIN1_TILES | `SHDCCP-EINSTEIN-1` tiles, Form ID at bits 40–43. Superseded: old tiles are read here, new ones are not written | no |
+| 8 | EINSTEIN1_TILES | `SHDCCP-EINSTEIN-1` tiles, Form ID at bits 40–43. The legacy layout: kept for reference, never written | no |
 | 9 | EINSTEIN2_TILES | `SHDCCP-EINSTEIN-2` tiles, Form ID at bits 60–63 | no |
+| 10 | SEMIOTIC_WORDS | Relations in the 24 styles: style words, and style links between words of any segment | yes |
+
+Each Kind of words uses one of the [twelve default layouts](default_layouts.md).
 
 ## Dual parity
 
@@ -56,13 +59,14 @@ The envelope has two independent parity checks:
 1. **Column parity (T).** It covers every segment, and any reader can check it without knowing the kind. It detects any single flipped bit, and any odd number of flips in one bit column.
 2. **Row parity.** This is the even parity that Blackwell words already carry, so it costs no extra bits.
 
-In a BLACKWELL_WORDS segment the two checks form a 2D parity grid. The row with odd parity and the set bit in the column syndrome cross at exactly one bit, so any single flipped bit is located and corrected. Two flips in one word cancel the row check but not the column check, so they are detected and refused. In segments without row parity, the column check detects damage but cannot correct it.
+In a BLACKWELL_WORDS or SEMIOTIC_WORDS segment the two checks form a 2D parity grid. The row with odd parity and the set bit in the column syndrome cross at exactly one bit, so any single flipped bit is located and corrected. Two flips in one word cancel the row check but not the column check, so they are detected and refused. In segments without row parity, the column check detects damage but cannot correct it.
 
 ## What this gives each system
 
 - **Owl Academy / `shdccp/2`.** A stream goes in and comes out byte for byte, so Owl's own strict verifier still passes on what comes out. Owl's code never needs to know about the five modes.
 - **Five-modes tiles.** They travel next to Blackwell data with no change to their layout. The header word is itself a valid Carrier tile, so a five-modes reader sees the envelope as Mode V framing.
 - **Einstein Tiles.** Tiles written before D1 stay readable as `EINSTEIN1_TILES`. A reader converts one without loss by moving its sixth hex digit to the front: `69a5412304112233` becomes `169a542304112233`.
+- **Relations.** A SEMIOTIC_WORDS segment can link two words of an earlier segment, such as two Einstein tiles, by position. The tiles do not change, so their hashes and signatures still hold. `Agent_Tooling/layouts.py` reads the relations out.
 - **Lexicon Explorer.** The Ezekiel lexicon's `shdccp/2` chain and its `LEXICON/2` text can ship together in one envelope, as kinds 2 and 4, alongside any verse tiles in Meaning mode.
 
 ## Limits

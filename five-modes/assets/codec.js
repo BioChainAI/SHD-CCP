@@ -140,8 +140,9 @@
         2: { name: 'SHDCCP2_STREAM', body: 'bytes', rowParity: false, reader: 'RFC 07 shdccp/2 framed stream, carried as binary' },
         3: { name: 'BLACKWELL_WORDS', body: 'words', rowParity: true, reader: 'Blackwell words, each with even parity over 64 bits' },
         4: { name: 'LEXICON2_TEXT', body: 'bytes', rowParity: false, reader: 'Owl Academy LEXICON/2 text, UTF-8' },
-        8: { name: 'EINSTEIN1_TILES', body: 'words', rowParity: false, reader: 'SHDCCP-EINSTEIN-1 tiles, Form at bits 40–43 (superseded, read only)' },
+        8: { name: 'EINSTEIN1_TILES', body: 'words', rowParity: false, reader: 'SHDCCP-EINSTEIN-1 tiles, Form at bits 40–43 (legacy layout, for reference only)' },
         9: { name: 'EINSTEIN2_TILES', body: 'words', rowParity: false, reader: 'SHDCCP-EINSTEIN-2 tiles, Form at bits 60–63' },
+        10: { name: 'SEMIOTIC_WORDS', body: 'words', rowParity: true, reader: 'Relations in the 24 styles: style words and style links, each with even parity over 64 bits' },
     };
     const KIND_ID = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [v.name, Number(k)]));
 

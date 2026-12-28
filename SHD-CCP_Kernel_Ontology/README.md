@@ -72,6 +72,10 @@ Each domain is one of five modes, one per Platonic solid, and each mode has a de
 
 `mode = (form == 0xF) ? 5 : (form >> 2) + 1`. The reference codec is [`Agent_Tooling/modes.py`](Agent_Tooling/modes.py).
 
+## The twelve default layouts
+
+These five kernels are part of a closed set of twelve layouts that covers every 64-bit word in the ecosystem: the Einstein tile, the Blackwell word, the five default kernels, the RFC 01 tile, the verse tile, the Owl codex packet, and the style word and style link of Kind 10. The old Einstein tile is a thirteenth, legacy layout, for reference only. New data takes one of the twelve and a new Carrier Kind. See [`00_Ontology_Core/default_layouts.md`](00_Ontology_Core/default_layouts.md); the codec is [`Agent_Tooling/layouts.py`](Agent_Tooling/layouts.py).
+
 ## What [PROVEN] requires
 
 `certification_bot.py` promotes a kernel only when:
@@ -92,7 +96,7 @@ It then locks the layout by storing the SHA-256 of `Bit_Allocation`. The linter 
 
 ## Form ID position
 
-The Form ID header is at **bits 60–63** in every tile layout, by decision [D1](../decisions/D1-form-id-position/README.md) (2026-12-12). The draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) (0.2.0) has it there with the South Halo at 52–59, and so does `SHDCCP-EINSTEIN-2`, the tile that SHD-CCP-core, Geometric-Labs and Ebayednoob write. Tiles written under `SHDCCP-EINSTEIN-1` (Form ID at 40–43) stay readable as Carrier Kind 8, `EINSTEIN1_TILES`.
+The Form ID header is at **bits 60–63** in every tile layout, by decision [D1](../decisions/D1-form-id-position/README.md) (2026-12-12). The draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) (0.2.0) has it there with the South Halo at 52–59, and so does `SHDCCP-EINSTEIN-2`, the tile that SHD-CCP-core, Geometric-Labs and Ebayednoob write. Tiles written under `SHDCCP-EINSTEIN-1` (Form ID at 40–43) are the legacy layout, declared as Carrier Kind 8, `EINSTEIN1_TILES`, and never written.
 
 One position does not make one layout. Form 0x1 is the Tetrahedral Signal kernel here and the Hurwitz core in `SHDCCP-EINSTEIN-2`, so a stream still has to declare its Kind ([`stream_interop.md`](00_Ontology_Core/stream_interop.md)). An interactive map of all the layouts is on the [Kernel Layout page](https://biochainai.github.io/Ebayednoob/Pages/Kernel%20Layout/).
 

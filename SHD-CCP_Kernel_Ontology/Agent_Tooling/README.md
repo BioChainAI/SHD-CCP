@@ -6,6 +6,7 @@
 | `validation_bot.py [KERNEL…] [--dry-run]` | Moves Stage 1 → 2 and runs the Validation Matrix. Passing kernels become `[COMPUTED]`; failing ones become `[FAILED]` and get a post-mortem. |
 | `certification_bot.py certify [KERNEL…] [--dry-run]` | Moves Stage 2 → 3 and becomes `[PROVEN]`, but only if the results reproduce, no suite is pending and every dependency has a Lean proof. Locks the bit ranges. |
 | `certification_bot.py supersede OLD --by NEW` | Moves Stage 3 → 4 and marks OLD `[SUPERSEDED]` |
+| `layouts.py` | The twelve default layouts and the legacy one: `pack` and `unpack` by name, and `statements`, which reads the relations in a Kind 10 segment |
 | `ontology.py`, `suites.py` | Shared model and checks, used by the scripts above |
 
 Lean proofs are looked up in `$GE_LEAN_DIR`, or by default in `../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/formal/lean4`.

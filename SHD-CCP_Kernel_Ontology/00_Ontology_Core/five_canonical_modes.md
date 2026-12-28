@@ -22,6 +22,8 @@ mode = (form == 0xF) ? 5 : (form >> 2) + 1
 
 ## Why these five, and why this order
 
+The five default kernels are layouts 3 to 7 of the [twelve default layouts](default_layouts.md) used across the ecosystem.
+
 The five solids are the only convex regular polyhedra, so the set is closed: there is no sixth mode to add later. New kinds of data become new kernels inside a mode, or new kinds inside Mode V.
 
 The assignment follows the duality of the solids. Dual solids swap vertices and faces, and the modes are paired the same way:
@@ -87,7 +89,7 @@ Form 0xF is the escape hatch. All 16 Form values are already claimed by some con
 
 Questions 2, 3 and 5 are about sharing streams between readings. [`stream_interop.md`](stream_interop.md) proposes the dual-parity Carrier envelope for that.
 
-1. **Where the Form ID nibble sits. Settled.** Decision [D1](../../decisions/D1-form-id-position/README.md) (2026-12-12) puts it at 60–63, where the default kernels already have it. RFC 01 0.2.0 and SHD-CCP-core's `SHDCCP-EINSTEIN-2` have moved to match; the older `SHDCCP-EINSTEIN-1` tiles (40–43) are Carrier Kind 8.
+1. **Where the Form ID nibble sits. Settled.** Decision [D1](../../decisions/D1-form-id-position/README.md) (2026-12-12) puts it at 60–63, where the default kernels already have it. RFC 01 0.2.0 and SHD-CCP-core's `SHDCCP-EINSTEIN-2` have moved to match; the legacy `SHDCCP-EINSTEIN-1` tiles (40–43) are Carrier Kind 8, kept for reference.
 2. **RFC 07 `shdccp/2` packets** put form = 9 in bits 60–63, which reads as Mode III. RFC 07 §14 already says a stream packet is not a tile. This proposal treats a `shdccp/2` stream as Mode V at the stream level: the stream's kind tells the reader not to apply the tile modes to its words.
 3. **Owl Academy** (`BIOMESH_SYSTEM.md`, "FORM split") reads the same nibble another way: bit 3 clear is geometry (0 point, 1–5 the five Platonic solids, 6 hypercube, 7 E8) and bit 3 set is a gate (8 HALT, 9 SEED, 10 ROT, 11 XFOLD, 12 MIRROR, 13 SPLIT, 14 MERGE, 15 LINK). There a Form value names one solid as a shape to draw. Here a solid names a whole mode, a range of Forms. The two readings cannot share a stream, so Owl's Mind's Eye words should be declared by stream kind, like `shdccp/2`, and the claim recorded with the other consumer claims.
 4. **RFC 04 geometry.** RFC 04 places the twelve engines on a cuboctahedral shell. The face centres of a dodecahedron form an icosahedron, not a cuboctahedron, so Mode IV agrees with RFC 04 on the count of twelve but not yet on the shape.

@@ -22,7 +22,7 @@ RFC 07, the specification of the `shdccp/2` biochain stream that Owl-Academy gro
 
 ## Kernel Ontology
 
-[`SHD-CCP_Kernel_Ontology/`](SHD-CCP_Kernel_Ontology/) is the registry of 64-bit kernel layouts, one per Form ID. Each layout moves through an agent-driven pipeline: Incubator `[OPEN]`/`[HEURISTIC]`, then Validation Matrix `[COMPUTED]`, then Certified Standard `[PROVEN]`, which requires machine-checked Lean proofs.
+[`SHD-CCP_Kernel_Ontology/`](SHD-CCP_Kernel_Ontology/) is the registry of 64-bit kernel layouts, one per Form ID. Every word in the ecosystem uses one of [twelve default layouts](SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md). Each layout moves through an agent-driven pipeline: Incubator `[OPEN]`/`[HEURISTIC]`, then Validation Matrix `[COMPUTED]`, then Certified Standard `[PROVEN]`, which requires machine-checked Lean proofs.
 
 ## Visualizations in this repo
 
