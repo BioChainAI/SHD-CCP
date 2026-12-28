@@ -4,8 +4,8 @@ Markdown system prompts that teach a large language model the SHD-CCP model used
 
 | File | Use it for |
 | :--- | :--- |
-| [`01_shd_ccp_core_bootloader.md`](01_shd_ccp_core_bootloader.md) | The 64-bit word as a 4 × 4 × 4 voxel cube, the four 16-bit slabs, XOR/POPCNT similarity |
-| [`02_pseudo_fpga_form_modes.md`](02_pseudo_fpga_form_modes.md) | Form ID modes (Toroidal, TTP Mode A/B, Cymatic) and how they differ from RFC 01 and the Kernel Ontology |
+| [`01_shd_ccp_core_bootloader.md`](01_shd_ccp_core_bootloader.md) | The 64-bit word as a 4 × 4 × 4 voxel cube, a concept word field by field, XOR/POPCNT similarity |
+| [`02_pseudo_fpga_form_modes.md`](02_pseudo_fpga_form_modes.md) | The twelve default layouts, how the Kind and the Form ID pick one, and where the guide's old modes went |
 | [`03_toroidal_markov_pump.md`](03_toroidal_markov_pump.md) | The torus projection, the angles Θ and Φ, and the Torsional Markov Pump |
 | [`04_cymatic_cascade_tqf.md`](04_cymatic_cascade_tqf.md) | The three-agent cascade, ΔT, and RFC 02's exact TQF collinearity test |
 | [`05_master_shd_ccp_protocol_bundle.md`](05_master_shd_ccp_protocol_bundle.md) | Everything above plus LPF framing and Falcon sizes, in one prompt |
@@ -26,7 +26,7 @@ Markdown system prompts that teach a large language model the SHD-CCP model used
 
 4. **Copy from the guide:** open [Module 08](https://biochainai.github.io/SHD-CCP/#mod-prompts), pick a file, and use **Copy Raw Prompt**.
 
-Every prompt asks the model to tag its claims as **[SPEC]** (written in an RFC), **[MODEL]** (the guide's teaching model), **[PAPER]** or **[PROPOSAL]**. The guide's layouts are illustrations; draft [RFC 01](../Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md) is the source of truth for the 64-bit tile, and it pins only the South Halo (bits 56–63) and the Form ID (bits 36–39) so far.
+Every prompt asks the model to tag its claims as **[SPEC]** (written in an RFC or in the layout list), **[MODEL]** (the guide's teaching model), **[PAPER]** or **[PROPOSAL]**. The source of truth for the 64-bit word is the list of [twelve default layouts](../SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md). If that list changes, prompts 01, 02 and 05 must change with it.
 
 ## How the guide loads this folder
 

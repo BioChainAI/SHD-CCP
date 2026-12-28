@@ -25,7 +25,7 @@ async function rawMathText(page) {
 async function exerciseDynamicMath(page) {
   for (let stage = 0; stage < 7; stage++) await page.getByRole('button', { name: 'Next Stage' }).click();
   for (const pair of ['cat_car', 'gold_silver', 'cat_dog']) await page.locator('#pair-btn-' + pair).click();
-  for (const mode of ['ttp_mode_a', 'ttp_mode_b', 'cymatic', 'toroidal']) await page.locator('#fpga-btn-' + mode).click();
+  for (const id of ['einstein-tile', 'style-link', 'einstein-tile-legacy', 'meaning']) await page.locator('#layout-btn-' + id).click();
   await page.locator('#bit-grid-container button').first().click();
   await page.locator('#alu-select-b').selectOption('car');
   await page.locator('#cym-b-slider').fill('80');

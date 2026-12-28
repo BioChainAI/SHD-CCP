@@ -204,7 +204,7 @@
 
                 <div class="glass-panel p-6 rounded-xl border-l-4 border-l-emerald-500 mb-8 bg-emerald-950/20">
                     <p class="text-sm text-slate-300 leading-relaxed mb-4">
-                        <strong class="text-emerald-400">Modularity of the Register:</strong> The exact bitwise organization is <em>modular</em>. The payload blocks do not have to be rigidly locked to the exact indices shown below across all engine environments. However, they <strong>must</strong> be strictly structured, and every bit must hold specific semantic structural meaning to dictate the physical unfolding of the data.
+                        <strong class="text-emerald-400">Twelve Default Layouts:</strong> Every 64-bit word in the ecosystem uses one of <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md" class="text-emerald-300 underline" target="_blank" rel="noopener">twelve default layouts</a>, and all twelve keep the Form ID at bits 60–63. This page uses <strong>layout 8, the RFC 01 tile</strong>: a Form ID, a South Halo, and 52 open bits whose meaning the Form decides. New data takes one of the twelve and a new Kind number, not a layout of its own.
                     </p>
                     <p class="text-sm text-slate-300 leading-relaxed">
                         As an example, a standard 64-bit payload can be conceptualized geometrically as a dense \(4 \times 4 \times 4\) voxel cube. When routed through the engine, the system generates 8 additional outer parity nodes (yielding 72 total structural nodes) and dynamically unfolds this cubic payload into a resonant \(12 \times 6\) toroidal manifold.
@@ -213,19 +213,19 @@
 
                 <!-- Bitfield Layout Visualization -->
                 <div class="glass-panel p-6 rounded-xl mb-8 border border-emerald-500/30">
-                    <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-widest font-mono mb-4">Example Modular Register Map (64-Bit Protocol)</h4>
+                    <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-widest font-mono mb-4">Register Map: Layout 8, the RFC 01 Tile (bit 63 on the left)</h4>
                     <div class="grid grid-cols-12 gap-1 font-mono text-center text-xs">
-                        <div class="col-span-6 bg-slate-900 border border-slate-800 p-2 rounded text-slate-400">
-                            <span class="block text-[10px] text-slate-500">BITS 0–35</span>
-                            Coordinate Payload (Low)
-                        </div>
                         <div class="col-span-2 bg-emerald-950/80 border border-emerald-400/50 p-2 rounded text-emerald-300 font-bold animate-pulse">
-                            <span class="block text-[10px] text-emerald-500">BITS 36–39</span>
+                            <span class="block text-[10px] text-emerald-500">BITS 60–63</span>
                             FORM ID
                         </div>
-                        <div class="col-span-4 bg-slate-900 border border-slate-800 p-2 rounded text-slate-400">
-                            <span class="block text-[10px] text-slate-500">BITS 40–63</span>
-                            Coordinate Payload (High)
+                        <div class="col-span-3 bg-slate-900 border border-slate-800 p-2 rounded text-slate-400">
+                            <span class="block text-[10px] text-slate-500">BITS 52–59</span>
+                            South Halo
+                        </div>
+                        <div class="col-span-7 bg-slate-900 border border-slate-800 p-2 rounded text-slate-400">
+                            <span class="block text-[10px] text-slate-500">BITS 0–51</span>
+                            Coordinate Payload
                         </div>
                     </div>
                 </div>
@@ -234,10 +234,10 @@
                     <div>
                         <h4 class="text-lg font-semibold text-white mb-3 border-b border-slate-800 pb-2">The Framing Mathematics</h4>
                         <p class="text-sm text-slate-400 mb-4">
-                            Let $P \in \{0, 1\}^{64}$ be a 64-bit protocol coordinate packet. The system extracts the active <strong>Form ID</strong> ($F_s$) at bits 36 through 39:
+                            Let $P \in \{0, 1\}^{64}$ be a 64-bit protocol coordinate packet. The system extracts the active <strong>Form ID</strong> ($F_s$) at bits 60 through 63:
                         </p>
                         <div class="math-block border-l-emerald-400">
-                            \[F_s = \sum_{i=0}^{3} P_{36+i} \cdot 2^i\]
+                            \[F_s = \sum_{i=0}^{3} P_{60+i} \cdot 2^i\]
                         </div>
                         <p class="text-sm text-slate-400 mb-4">
                             The extracted $F_s$ operates as a master logic routing switch, shifting structural processing modes dynamically:
@@ -252,8 +252,8 @@
                         <h4 class="text-lg font-semibold text-white mb-3 border-b border-slate-800 pb-2">The Framing Parser</h4>
                         <p class="text-sm text-slate-400 mb-4">This parsing is executed inside the structural decoder to establish non-integer, high-dimensional coordinate alignment:</p>
                         <pre><code>function decodeSHDCCP(packet64) {
-    // Extract routing identifier from bits 36-39
-    const formId = (packet64 >> 36n) & 0xFn;
+    // Extract routing identifier from bits 60-63
+    const formId = (packet64 >> 60n) & 0xFn;
     
     switch (Number(formId)) {
         case 0: case 1: case 2:

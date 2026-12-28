@@ -76,56 +76,34 @@
          * 1. GLOBAL STATE & CONCEPT SEEDS (64-BIT BIG-ENDIAN SPLIT INTO 4x16b)
          ***********************************************************************/
         // We store each 64-bit register as four 16-bit unsigned slabs: [Z3, Z2, Z1, Z0]
+        // The concept words use default layout 5, III Meaning (Form 8): signifier [15:0], signified [31:16], context [47:32].
+        // Their values are picked by hand, and the ECC field [59:48] stays 0 because no rule for filling it is specified yet.
         const CONCEPT_PRESETS = {
-            cat:         { label: '"cat"',         slabs: [0xF942, 0x6A01, 0x8520, 0x0012], theta: 42,  phi: 18 },
-            dog:         { label: '"dog"',         slabs: [0xF942, 0x6A01, 0x8520, 0x0018], theta: 42,  phi: 24 },
-            wolf:        { label: '"wolf"',        slabs: [0xF942, 0x6A01, 0x8522, 0x0038], theta: 44,  phi: 56 },
-            car:         { label: '"car"',         slabs: [0x3180, 0x9104, 0x11B0, 0x00C4], theta: 215, phi: 196 },
-            fpga_tensor: { label: 'TTP Float (3)', slabs: [0x3154, 0x3001, 0x4248, 0x0000], theta: 90,  phi: 45 }
+            cat:      { label: '"cat"',      layout: 'meaning', slabs: [0x8000, 0x6A01, 0x8520, 0x0012], theta: 42,  phi: 18 },
+            dog:      { label: '"dog"',      layout: 'meaning', slabs: [0x8000, 0x6A01, 0x8520, 0x0018], theta: 42,  phi: 24 },
+            wolf:     { label: '"wolf"',     layout: 'meaning', slabs: [0x8000, 0x6A01, 0x8522, 0x0038], theta: 44,  phi: 56 },
+            car:      { label: '"car"',      layout: 'meaning', slabs: [0x8000, 0x9104, 0x11B0, 0x00C4], theta: 215, phi: 196 },
+            pi_float: { label: 'π (Form 3)', layout: 'einstein-tile', slabs: [0x3000, 0x0000, 0x4049, 0x0FDB], theta: 90,  phi: 45 }
         };
 
-        let currentSlabs = [0xF942, 0x6A01, 0x8520, 0x0012]; // Default: "cat"
-        let currentFpgaMode = 'toroidal';
+        const { LAYOUTS, byId: LAYOUT_BY_ID, EXAMPLES: LAYOUT_EXAMPLES, STYLES } = window.KernelLayouts;
+
+        let currentSlabs = [...CONCEPT_PRESETS.cat.slabs];
+        let currentLayout = 'meaning';
         let activeSlabFilter = 'all';
 
-        const FPGA_MODE_SPECS = {
-            toroidal: {
-                badge: 'Form ID 12–15 • Toroidal Ontology Mode',
-                slabs: [
-                    { z: 3, range: '[63:48]', title: 'Quaternionic Core (Q)', desc: 'Macro ontological hyper-octant & spinor frame', color: 'cyan' },
-                    { z: 2, range: '[47:32]', title: 'Trefoil Knot Pairing (K)', desc: 'Form ID [47:44] + relational chirality & valence', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Meso-Toroidal Orbit ($\\Theta$)', desc: 'Major ring angle via CRT prime residues', color: 'emerald' },
-                    { z: 0, range: '[15:00]', title: 'Poloidal Fine Spin ($\\Phi$)', desc: 'High-frequency minor-ring delta ("cat" vs "dog")', color: 'amber' }
-                ]
-            },
-            ttp_mode_a: {
-                badge: 'Form ID 3 • TTP Mode A (Lossless Float)',
-                slabs: [
-                    { z: 3, range: '[63:48]', title: 'FP16 Residual Delta ($f_{\\text{delta}}$)', desc: 'Exact precision loss: $f_{\\text{delta}} = f_{\\text{original}} - f_{\\text{coarse}}$', color: 'cyan' },
-                    { z: 2, range: '[47:32]', title: 'Form ID = 3 & Scale Parity', desc: 'Selects TTP Mode A lossless reconstruction', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Quaternion [w, x] (2×FP8)', desc: 'Coarse FP8 tensor components w and x', color: 'emerald' },
-                    { z: 0, range: '[15:00]', title: 'Quaternion [y, z] (2×FP8)', desc: 'Coarse FP8 tensor components y and z', color: 'amber' }
-                ]
-            },
-            ttp_mode_b: {
-                badge: 'Form ID 4–11 • TTP Mode B (Grand Codex)',
-                slabs: [
-                    { z: 3, range: '[63:48]', title: 'Sub-Region & Amplitude', desc: 'Local facet nuance & parity verification', color: 'cyan' },
-                    { z: 2, range: '[47:32]', title: 'Grand Codex Shape ID', desc: 'Selects canonical polyhedron (e.g. Shape 8)', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Polyhedral Face Pointer', desc: '$O(1)$ lookup index for concept facet', color: 'emerald' },
-                    { z: 0, range: '[15:00]', title: 'Vertex & Orientation ID', desc: 'Exact rotational vertex lock in Codex', color: 'amber' }
-                ]
-            },
-            cymatic: {
-                badge: 'Form ID 0–2 • Cymatic Subsumption Cascade',
-                slabs: [
-                    { z: 3, range: '[63:48]', title: 'Shape Power & Triad Seed', desc: 'Controls $0^\\circ$, $+120^\\circ$, $-120^\\circ$ 4-Helix Governors', color: 'cyan' },
-                    { z: 2, range: '[47:32]', title: 'TQF Torsion & Tension ($\\tau$)', desc: 'Drives Meso Stargate Triple Quad Formula sieve', color: 'purple' },
-                    { z: 1, range: '[31:16]', title: 'Agent A Master Clock ($\\omega$)', desc: 'derivedMacroFreq phase anchor for singularity', color: 'emerald' },
-                    { z: 0, range: '[15:00]', title: 'Zeta-Pole Scalar Return ($\\Delta T$)', desc: 'Residual error from $(3,7)$ Torus Knot collision', color: 'amber' }
-                ]
-            }
+        // Plain names for the fields whose names in default_layouts.json are short.
+        const FIELD_LABELS = {
+            form_id: 'Form ID', q1: 'signifier', q2: 'signified', q3: 'context', ecc: 'ECC', quat32: 'quaternion (32 bits)', payload16: 'payload (16 bits)',
+            rx: 'mod 881', ry: 'mod 883', rz: 'mod 887', r1: 'zero', r2: 'zero', r3: 'zero', halo: 'South Halo', a_w: 'a (w)', b_i: 'b (i)', c_j: 'c (j)', d_k: 'd (k)'
         };
+        const fieldLabel = f => FIELD_LABELS[f.name] || f.name.replace(/^face(\d+)$/, 'engine $1').replace(/_/g, ' ');
+        const FIELD_COLORS = ['#22d3ee', '#c084fc', '#34d399', '#fbbf24', '#60a5fa', '#f472b6', '#a3e635', '#fb923c'];
+        const fieldColor = f => f.name === 'form_id' ? '#fda4af'
+            : f.zero ? '#94a3b8'
+            : FIELD_COLORS[LAYOUT_BY_ID[currentLayout].fields.filter(x => x.name !== 'form_id' && !x.zero).findIndex(x => x.name === f.name) % FIELD_COLORS.length];
+        const currentWord = () => currentSlabs.reduce((w, s) => (w << 16n) | BigInt(s), 0n);
+        const wordToSlabs = w => [48n, 32n, 16n, 0n].map(s => Number((w >> s) & 0xFFFFn));
 
         /***********************************************************************
          * 2. MODULE 00: 7-STAGE PIPELINE TRACER
@@ -138,16 +116,16 @@
                 hw: 'Target: SHD-CCP Compiler / Grand Codex Encoder',
                 desc: 'Instead of slicing text into arbitrary sub-word tokens or raw 1960s ASCII bytes, the encoder identifies either the concept’s invariant structural coordinates in the Grand Codex OR slices a 4D tensor into a Quad-Slice v = [w, x, y, z].',
                 takeaway: 'Key Takeaway: We eliminate the "Alphabetical Phonebook" scrambling tax before a single bit hits the compute engine.',
-                code: `// Input Concept: "cat" vs "dog"\n// Legacy ASCII: "cat" = 0x636174, "dog" = 0x646F67 (9 bits apart, random)\n// SHD-CCP Compiler Output:\nuint64_t seed_cat = 0xF9426A0185200012ULL;\nuint64_t seed_dog = 0xF9426A0185200018ULL;`
+                code: `// Input Concept: "cat" vs "dog"\n// Legacy ASCII: "cat" = 0x636174, "dog" = 0x646F67 (9 bits apart, random)\n// SHD-CCP Compiler Output:\nuint64_t seed_cat = 0x80006A0185200012ULL; // III Meaning, Form 8\nuint64_t seed_dog = 0x80006A0185200018ULL;`
             },
             {
                 step: 2,
                 short: '02. Pseudo-FPGA',
-                title: '2. Pseudo-FPGA 64-Bit Register Allocation (Form ID Routing)',
-                hw: 'Target: 4×16-Bit Nibble-Aligned Register File',
-                desc: 'The 64-bit register acts as a polymorphic pseudo-FPGA. Using the 4-bit Form ID routing nibble, hardware knows whether the four 16-bit slabs represent Toroidal Ontology (Form 12–15), Lossless FP8+FP16 Tensor Transfer (Form 3), Grand Codex Polyhedra (Form 4–11), or Cymatic Wave Parameters (Form 0–2).',
-                takeaway: 'Key Takeaway: Strict 16-bit Z-slab boundaries ensure 100% backward compatibility across all operational modes.',
-                code: `struct ShdCcpRegister64 {\n  uint16_t z3_upper; // [63:48] Quat Core / FP16 Delta\n  uint16_t z2_midhi; // [47:32] Form ID + Trefoil / Codex Shape\n  uint16_t z1_midlo; // [31:16] Major Orbit Theta / Agent A Freq\n  uint16_t z0_lower; // [15:00] Minor Spin Phi / Zeta Return dT\n};`
+                title: '2. Pseudo-FPGA 64-Bit Register Allocation (Kind and Form ID Routing)',
+                hw: 'Target: 64-Bit Register, Twelve Default Layouts',
+                desc: 'The 64-bit register acts as a polymorphic pseudo-FPGA: the same 64 bits can hold any of twelve default layouts. The Kind, in the header of the envelope that carries the word, names the layout or the family it belongs to. The 4-bit Form ID, always at bits 60–63, then says how that layout reads the rest. In the five default kernels (Kind 1) the Form alone picks the layout: 0–3 Signal, 4–7 Address, 8–11 Meaning, 12–14 Memory, 15 Carrier.',
+                takeaway: 'Key Takeaway: The Form ID is always the first hex digit, so a reader can route a word before it knows the rest of the layout.',
+                code: `unsigned form = word >> 60;          // bits [63:60] in all twelve layouts\n\n// Kind 1: the Form picks the default kernel\nint mode = (form == 15) ? 5 : (form >> 2) + 1;\n\n// "cat" is Form 8, so mode 3, III Meaning:\nuint16_t signifier = word;           // [15:00]\nuint16_t signified = word >> 16;     // [31:16]\nuint16_t context   = word >> 32;     // [47:32]\nuint16_t ecc       = (word >> 48) & 0xFFF; // [59:48]`
             },
             {
                 step: 3,
@@ -163,7 +141,7 @@
                 short: '04. Torus Pump',
                 title: '4. Toroidal Manifold Projection & 720:1 Spinor Pathing',
                 hw: 'Target: Torsional Markov Pump ($T^2$ Manifold)',
-                desc: 'The discrete $4 \\times 4 \\times 4$ cube projects onto a continuous torus $T^2 = S^1 \\times S^1$. Slab Z=1 sets the major toroidal angle $\\Theta$ (ontological family), while Slab Z=0 sets the minor poloidal angle $\\Phi$ (fine variation). State transitions flow along Frenet-Serret helical geodesics.',
+                desc: 'The discrete $4 \\times 4 \\times 4$ cube projects onto a continuous torus $T^2 = S^1 \\times S^1$. For a III Meaning word, the signified (slab Z=1) sets the major toroidal angle $\\Theta$ (ontological family), and the signifier (slab Z=0) sets the minor poloidal angle $\\Phi$ (fine variation). State transitions flow along Frenet-Serret helical geodesics.',
                 takeaway: 'Key Takeaway: "cat" and "dog" share $\\Theta = 42^\\circ$ on the major ring and differ only by $\\Delta\\Phi = 6^\\circ$ on the minor poloidal ring.',
                 code: `// Toroidal Projection from 64-bit Register:\ndouble Theta = ((reg >> 16) & 0xFFFF) * (2.0 * M_PI / 65536.0);\ndouble Phi   = (reg & 0xFFFF) * (2.0 * M_PI / 65536.0);\n// "cat" vs "dog": ΔTheta = 0.000 rad, ΔPhi = 0.104 rad (6 deg)`
             },
@@ -244,11 +222,11 @@
                 hamming: '9 bits flipped (Zero shared letters)',
                 asciiVerdict: 'High Entropy Scrambling',
                 asciiExp: 'In raw ASCII, "cat" and "dog" share zero characters in position and differ by 9 bits. A neural network fed raw ASCII must spend massive parameter layers unlearning this arbitrary spelling difference.',
-                shdHexA: '0xF942_6A01_8520_0012',
-                shdHexB: '0xF942_6A01_8520_0018',
+                shdHexA: '0x8000_6A01_8520_0012',
+                shdHexB: '0x8000_6A01_8520_0018',
                 shdXor: '0x0000_0000_0000 (100% Match in Upper 48b!)',
                 shdVerdict: 'Identical Major Orbit ($\\Theta = 42^\\circ$)',
-                shdExp: 'In SHD-CCP, "cat" and "dog" share the exact same Quaternionic Core (0xF942), Trefoil Pairing (0x6A01), and Meso-Toroidal Orbit (0x8520). Only 2 bits differ in the lower 16-bit Poloidal Spin slab!'
+                shdExp: 'Written as III Meaning words (Form 8), "cat" and "dog" share the same context (0x6A01) and the same signified (0x8520), which sets the major orbit. Only 2 bits differ, both in the signifier, the lowest 16 bits.'
             },
             cat_car: {
                 labelA: '"cat"', bitsA: '01100011 01100001 01110100 (0x636174)',
@@ -256,9 +234,9 @@
                 hamming: 'Only 2 bits flipped! (Deceptive Trap)',
                 asciiVerdict: 'Deceptive Bit Proximity',
                 asciiExp: 'Because "cat" and "car" share the letters "c-a-", their raw ASCII binary differs by only 2 bits! A byte-level model starts with the false assumption that a feline and an automobile are nearly identical.',
-                shdHexA: '0xF942_6A01_8520_0012',
-                shdHexB: '0x3180_9104_11B0_00C4',
-                shdXor: '0xC8C2_FB05_9490 (19 Macro Bits Flipped)',
+                shdHexA: '0x8000_6A01_8520_0012',
+                shdHexB: '0x8000_9104_11B0_00C4',
+                shdXor: '0x0000_FB05_9490 (14 Bits Flipped)',
                 shdVerdict: 'Antipodal Orbits ($\\Delta\\Theta = 173^\\circ$)',
                 shdExp: 'SHD-CCP places "cat" (living mammal) and "car" (mechanical vehicle) in opposite octants of the $4 \\times 4 \\times 4$ cube and antipodal rings on the torus. A single hardware XOR immediately separates them.'
             },
@@ -268,11 +246,11 @@
                 hamming: '14+ bits flipped (Filed by Spelling)',
                 asciiVerdict: 'Alphabetical Phonebook',
                 asciiExp: 'In an alphabetical phonebook, "Gold" sits next to "Gadolinium" and "Silver" sits next to "Silicon". Spelling hides the fact that both are Group 11 coinage metals with $d^{10}s^1$ valence shells.',
-                shdHexA: '0xD41B_8820_4C10_002A',
-                shdHexB: '0xD41B_8820_4C10_001A',
+                shdHexA: '0x8000_8820_4C10_002A',
+                shdHexB: '0x8000_8820_4C10_001A',
                 shdXor: '0x0000_0000_0000 (Identical Group 11 Track)',
                 shdVerdict: '3D Periodic Table Orbit',
-                shdExp: 'Just like the Periodic Table aligns Copper, Silver, and Gold in a single column, SHD-CCP stamps their shared conductivity and valence geometry into bits [63:16], varying only the period spin in [15:00].'
+                shdExp: 'Just like the Periodic Table aligns Copper, Silver, and Gold in a single column, SHD-CCP puts what they share in the context and signified fields, bits [47:16], and varies only the signifier in [15:00].'
             }
         };
 
@@ -332,25 +310,38 @@
             return (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
         }
 
-        function setFpgaMode(modeKey) {
-            if (!FPGA_MODE_SPECS[modeKey]) return;
-            currentFpgaMode = modeKey;
-            ['toroidal', 'ttp_mode_a', 'ttp_mode_b', 'cymatic'].forEach(k => {
-                const btn = document.getElementById('fpga-btn-' + k);
-                if (btn) {
-                    btn.className = (k === modeKey)
-                        ? 'p-3 rounded-xl text-left border transition cursor-pointer bg-cyan-500/15 border-cyan-500/50'
-                        : 'p-3 rounded-xl text-left border transition cursor-pointer bg-slate-900/80 border-slate-800 hover:border-slate-700';
-                }
-            });
+        function renderLayoutButtons() {
+            const container = document.getElementById('layout-buttons');
+            if (!container) return;
+            container.innerHTML = LAYOUTS.map(l => {
+                const active = l.id === currentLayout;
+                const forms = l.forms[0] === l.forms[1] ? `Form ${l.forms[0]}` : `Forms ${l.forms[0]}–${l.forms[1]}`;
+                const kinds = l.kinds.length ? `Kind ${l.kinds.join(', ')}` : 'no Kind yet';
+                return `<button type="button" id="layout-btn-${l.id}" onclick="setKernelLayout('${l.id}')" aria-pressed="${active}" class="p-2.5 rounded-xl text-left border transition cursor-pointer ${active ? 'bg-cyan-500/15 border-cyan-500/50' : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'}">
+                    <div class="text-[11px] font-mono ${l.legacy ? 'text-slate-400' : 'text-cyan-300'} font-bold">${l.number} · ${forms} · ${kinds}</div>
+                    <div class="text-xs text-white font-semibold mt-0.5">${l.name}</div>
+                    <div class="text-[11px] text-slate-400 mt-1">${l.holds}</div>
+                </button>`;
+            }).join('');
+        }
+
+        // Shows the layout's own example word, since a word made for one layout means nothing in another.
+        function setKernelLayout(id) {
+            if (!LAYOUT_BY_ID[id]) return;
+            const hadFocus = document.activeElement && document.activeElement.id.startsWith('layout-btn-');
+            currentLayout = id;
+            currentSlabs = wordToSlabs(LAYOUT_EXAMPLES[id].word);
+            renderLayoutButtons();
+            if (hadFocus) document.getElementById('layout-btn-' + id).focus({ preventScroll: true });
             refreshAllRegisterViews();
         }
 
         function loadConceptPreset(key) {
             const preset = CONCEPT_PRESETS[key];
             if (!preset) return;
+            currentLayout = preset.layout;
             currentSlabs = [...preset.slabs];
-            setFpgaMode(key === 'fpga_tensor' ? 'ttp_mode_a' : 'toroidal');
+            renderLayoutButtons();
             const thetaSlider = document.getElementById('torus-theta-slider');
             const phiSlider = document.getElementById('torus-phi-slider');
             if (thetaSlider && phiSlider) {
@@ -419,31 +410,33 @@
             const popEl = document.getElementById('live-register-popcnt');
             if (popEl) popEl.textContent = `${pop} / 64 bits`;
 
-            // Update FPGA Mode Badge & Slab Cards
-            const spec = FPGA_MODE_SPECS[currentFpgaMode];
-            const badgeEl = document.getElementById('fpga-active-mode-badge');
-            if (badgeEl && spec) badgeEl.textContent = spec.badge;
+            const layout = LAYOUT_BY_ID[currentLayout];
+            const word = currentWord();
+            const fault = window.KernelLayouts.problem(currentLayout, word);
+            const badgeEl = document.getElementById('layout-badge');
+            if (badgeEl) badgeEl.textContent = `${layout.legacy ? 'Legacy layout' : 'Layout'} ${layout.number} · ${layout.name}`;
+            const statusEl = document.getElementById('layout-status');
+            if (statusEl) {
+                const preset = Object.values(CONCEPT_PRESETS).find(p => p.slabs.every((s, i) => s === currentSlabs[i]));
+                statusEl.textContent = fault ? `Not valid in layout ${layout.number}: ${fault}.`
+                    : word === LAYOUT_EXAMPLES[currentLayout].word ? LAYOUT_EXAMPLES[currentLayout].says
+                    : preset ? `The guide’s example word for ${preset.label}. Its numbers are picked by hand.`
+                    : `This word is valid in layout ${layout.number}.`;
+                statusEl.className = `text-xs ${fault ? 'text-amber-300' : 'text-slate-300'}`;
+            }
 
-            const cardsContainer = document.getElementById('fpga-slab-cards');
-            if (cardsContainer && spec) {
-                cardsContainer.innerHTML = spec.slabs.map((s, idx) => {
-                    const hexVal = '0x' + formatHex16(currentSlabs[idx]);
-                    const borderMap = {
-                        cyan: 'border-cyan-500/40 bg-cyan-950/20 text-cyan-300',
-                        purple: 'border-purple-500/40 bg-purple-950/20 text-purple-300',
-                        emerald: 'border-emerald-500/40 bg-emerald-950/20 text-emerald-300',
-                        amber: 'border-amber-500/40 bg-amber-950/20 text-amber-300'
-                    };
-                    return `<div class="p-3 rounded-xl border ${borderMap[s.color]} space-y-1">
-                        <div class="flex items-center justify-between font-mono text-[11px]">
-                            <span>Z=${s.z} ${s.range}</span>
-                            <span class="font-bold">${hexVal}</span>
-                        </div>
-                        <div class="text-xs font-bold text-white">${s.title}</div>
-                        <div class="text-[11px] text-slate-400">${s.desc}</div>
+            const cardsContainer = document.getElementById('layout-field-cards');
+            if (cardsContainer) {
+                const values = window.KernelLayouts.unpack(currentLayout, word);
+                cardsContainer.innerHTML = layout.fields.map(f => {
+                    const v = values[f.name];
+                    const range = f.width === 1 ? `[${f.lsb}]` : `[${f.lsb + f.width - 1}:${f.lsb}]`;
+                    const note = f.name === 'style' ? ` ${STYLES[v] || ''}` : f.width >= 8 && !f.signed ? ` · 0x${v.toString(16).toUpperCase()}` : '';
+                    return `<div class="p-2 rounded-lg border bg-black/30 font-mono text-[11px]" style="border-color:${fieldColor(f)}66">
+                        <div class="flex items-center justify-between gap-2" style="color:${fieldColor(f)}"><span class="font-bold">${fieldLabel(f)}</span><span>${range}</span></div>
+                        <div class="text-white break-all">${v}${note}</div>
                     </div>`;
                 }).join('');
-                typesetMath(cardsContainer);
             }
 
             renderBitGrid();
@@ -459,14 +452,10 @@
             for (let b = 63; b >= 0; b--) {
                 const val = getBit(b);
                 const z = Math.floor(b / 16);
-                let activeClass = 'bg-slate-900 text-slate-500 border-slate-800';
-                if (val === 1) {
-                    if (z === 3) activeClass = 'bg-cyan-500/30 text-cyan-200 border-cyan-400 font-bold';
-                    else if (z === 2) activeClass = 'bg-purple-500/30 text-purple-200 border-purple-400 font-bold';
-                    else if (z === 1) activeClass = 'bg-emerald-500/30 text-emerald-200 border-emerald-400 font-bold';
-                    else activeClass = 'bg-amber-500/30 text-amber-200 border-amber-400 font-bold';
-                }
-                html += `<button type="button" data-bit-index="${b}" onclick="toggleBit(${b})" aria-label="Bit ${b}, slab Z ${z}" aria-pressed="${val === 1}" title="Bit ${b} (Z=${z})" class="bit-cell h-7 rounded border text-xs font-mono flex items-center justify-center cursor-pointer ${activeClass}">${val}</button>`;
+                const field = window.KernelLayouts.fieldAt(currentLayout, b);
+                const color = fieldColor(field);
+                const style = val ? `color:${color};border-color:${color};background:${color}33` : `border-color:${color}40`;
+                html += `<button type="button" data-bit-index="${b}" onclick="toggleBit(${b})" aria-label="Bit ${b}, ${fieldLabel(field)}" aria-pressed="${val === 1}" title="Bit ${b}: ${fieldLabel(field)} (Z=${z})" class="bit-cell h-7 rounded border text-xs font-mono flex items-center justify-center cursor-pointer ${val ? 'font-bold' : 'bg-slate-900 text-slate-500'}" style="${style}">${val}</button>`;
             }
             container.innerHTML = html;
         }
@@ -986,11 +975,11 @@
             },
             {
                 q: '3. How do "cat" and "dog" actually relate inside the 64-bit SHD-CCP register?',
-                a: 'In SHD-CCP Toroidal Ontology Mode (Form ID 12–15), "cat" (0xF942_6A01_8520_0012) and "dog" (0xF942_6A01_8520_0018) share the exact same upper 48 bits: Quaternionic Core (0xF942), Trefoil Pairing (0x6A01), and Meso-Toroidal Major Orbit (0x8520, $\\Theta = 42^\\circ$). They differ by only 2 bits in the lower 16-bit Poloidal Spin slab ($\\Delta\\Phi = 6^\\circ$). Hardware checks their semantic kinship in a single $O(1)$ XOR clock cycle.'
+                a: 'Both are III Meaning words (default layout 5, Form 8). "cat" (0x8000_6A01_8520_0012) and "dog" (0x8000_6A01_8520_0018) share the same upper 48 bits: the Form, the context (0x6A01) and the signified (0x8520, drawn at $\\Theta = 42^\\circ$). They differ by only 2 bits in the signifier ($\\Delta\\Phi = 6^\\circ$). These example values are picked by hand. Hardware checks their semantic kinship in a single $O(1)$ XOR clock cycle.'
             },
             {
                 q: '4. How can a 64-bit register act as a "Pseudo-FPGA" without breaking compatibility?',
-                a: 'Across the SHD-CCP specifications, the 64-bit payload dynamically reconfigures based on a 4-bit Form ID opcode: Form ID 3 performs lossless FP8+FP16 tensor reconstruction (TTP Mode A), Form ID 4–11 indexes Grand Codex polyhedra (TTP Mode B), Form ID 0–2 drives the Cymatic Subsumption Cascade, and Form ID 12–15 maps Toroidal Ontology. By enforcing strict 16-bit Z-slab boundaries ([63:48], [47:32], [31:16], [15:00]) and monotonic MSB→LSB entropy ordering, any receiver deterministically decodes the packet.'
+                a: 'Every word uses one of twelve default layouts, and all twelve keep the Form ID at bits 60–63. The Kind in the envelope header says which layout a run of words uses, and the Form says how that layout reads the word. In the five default kernels the Form is enough: 0–3 is a Signal, 4–7 an Address, 8–11 a Meaning, 12–14 a Memory and 15 a Carrier. New data takes one of the twelve and a new Kind number, not a new layout.'
             },
             {
                 q: '5. How does the Cymatic Subsumption Cascade verify data without sequential CPU logic gates?',
@@ -1298,6 +1287,7 @@
         function initializeExplainer() {
             if (!isExplainerVisible()) return;
             if (!explainerInitialized) {
+                renderLayoutButtons();
                 renderPipelineStage();
                 selectAsciiPair('cat_dog');
                 refreshAllRegisterViews();

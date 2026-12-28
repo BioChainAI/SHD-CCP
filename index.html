@@ -321,7 +321,7 @@
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/test_vectors/einstein_tiles_forms_0_15.json" target="_blank" rel="noopener">Golden vectors · Forms 0–15</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md" target="_blank" rel="noopener">RFC 07 · <code>shdccp/2</code> stream packet</a>
                 <a href="manual/">SHD-CCP Manual</a>
-                <p class="module-sources-note">The seven stages and four-slab field layout are this guide’s teaching model. Draft RFC 01 pins only two fields so far: the Form ID (bits 60–63) and the South Halo (bits 52–59). RFC 07’s <code>shdccp/2</code> stream packet is a different 64-bit word.</p>
+                <p class="module-sources-note">The seven stages are this guide’s teaching model. The field layouts are the twelve <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md" target="_blank" rel="noopener">default kernel layouts</a>: the RFC 01 tile is layout 8, and RFC 07’s <code>shdccp/2</code> stream packet is layout 2, the Blackwell word.</p>
             </aside>
         </section>
 
@@ -381,11 +381,11 @@
                     <div class="space-y-2 font-mono text-xs">
                         <div class="p-3 rounded-xl bg-black/40 border border-slate-800 flex items-center justify-between">
                             <span id="shd-label-a" class="text-slate-300 font-bold">"cat"</span>
-                            <span id="shd-hex-a" class="text-emerald-300">0xF942_6A01_8520_0012</span>
+                            <span id="shd-hex-a" class="text-emerald-300">0x8000_6A01_8520_0012</span>
                         </div>
                         <div class="p-3 rounded-xl bg-black/40 border border-slate-800 flex items-center justify-between">
                             <span id="shd-label-b" class="text-slate-300 font-bold">"dog"</span>
-                            <span id="shd-hex-b" class="text-emerald-300">0xF942_6A01_8520_0018</span>
+                            <span id="shd-hex-b" class="text-emerald-300">0x8000_6A01_8520_0018</span>
                         </div>
                         <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between">
                             <span class="text-emerald-200">Upper 48-Bit Macro/Meso XOR:</span>
@@ -420,7 +420,7 @@
                     <button onclick="loadConceptPreset('cat')" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 cursor-pointer">"cat"</button>
                     <button onclick="loadConceptPreset('dog')" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 cursor-pointer">"dog"</button>
                     <button onclick="loadConceptPreset('car')" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 cursor-pointer">"car"</button>
-                    <button onclick="loadConceptPreset('fpga_tensor')" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-purple-500/20 text-purple-300 border border-purple-500/40 hover:bg-purple-500/30 cursor-pointer">TTP Float (Form 3)</button>
+                    <button onclick="loadConceptPreset('pi_float')" class="px-3 py-1.5 rounded-xl text-xs font-mono bg-purple-500/20 text-purple-300 border border-purple-500/40 hover:bg-purple-500/30 cursor-pointer">π (Form 3)</button>
                 </div>
             </div>
 
@@ -429,36 +429,12 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[11px] font-bold">PSEUDO-FPGA MULTIPLEXER</span>
-                        <span class="text-xs text-slate-300">Choose a field view for the four 16-bit slabs. This demonstration changes the field labels; it does not rewrite the encoded <code class="text-cyan-300">Form ID (0..15)</code>.</span>
+                        <span class="text-xs text-slate-300">Every word in the ecosystem uses one of these twelve layouts. Choose one to load a real example word and see its fields, then flip bits to see what stays valid.</span>
                     </div>
-                    <span id="fpga-active-mode-badge" class="text-xs font-mono text-amber-300">Form ID 12–15 • Toroidal Ontology Mode</span>
+                    <span id="layout-badge" class="text-xs font-mono text-amber-300 shrink-0">Layout 5 · III Meaning</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <button onclick="setFpgaMode('toroidal')" id="fpga-btn-toroidal" class="p-3 rounded-xl text-left border transition cursor-pointer bg-cyan-500/15 border-cyan-500/50">
-                        <div class="text-[11px] font-mono text-cyan-300 font-bold">Form ID 12–15 • Toroidal Mode</div>
-                        <div class="text-xs text-white font-semibold mt-0.5">Cubic → Toroidal Ontology</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Z3: Quat Core | Z2: Trefoil | Z1: Major $\Theta$ | Z0: Minor $\Phi$</div>
-                    </button>
-
-                    <button onclick="setFpgaMode('ttp_mode_a')" id="fpga-btn-ttp_mode_a" class="p-3 rounded-xl text-left border transition cursor-pointer bg-slate-900/80 border-slate-800 hover:border-slate-700">
-                        <div class="text-[11px] font-mono text-purple-300 font-bold">Form ID 3 • TTP Mode A</div>
-                        <div class="text-xs text-white font-semibold mt-0.5">Lossless Tensor Reconstruction</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Z3: FP16 Delta | Z2: Form/Scale | Z1–Z0: 4×FP8 Quad-Slice</div>
-                    </button>
-
-                    <button onclick="setFpgaMode('ttp_mode_b')" id="fpga-btn-ttp_mode_b" class="p-3 rounded-xl text-left border transition cursor-pointer bg-slate-900/80 border-slate-800 hover:border-slate-700">
-                        <div class="text-[11px] font-mono text-emerald-300 font-bold">Form ID 4–11 • TTP Mode B</div>
-                        <div class="text-xs text-white font-semibold mt-0.5">Grand Codex Teleportation</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Z3: Sub-Region | Z2: Codex Shape | Z1: Face | Z0: Vertex</div>
-                    </button>
-
-                    <button onclick="setFpgaMode('cymatic')" id="fpga-btn-cymatic" class="p-3 rounded-xl text-left border transition cursor-pointer bg-slate-900/80 border-slate-800 hover:border-slate-700">
-                        <div class="text-[11px] font-mono text-amber-300 font-bold">Form ID 0–2 • Cymatic Cascade</div>
-                        <div class="text-xs text-white font-semibold mt-0.5">Tri-Tier Shader & Zeta Return</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Z3: Shape Pwr | Z2: TQF Torsion | Z1: Agent A $\omega$ | Z0: $\Delta T$</div>
-                    </button>
-                </div>
+                <div id="layout-buttons" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" role="group" aria-label="Kernel layouts"></div>
             </div>
 
             <!-- 3D CUBE + 64-BIT REGISTER MATRIX -->
@@ -498,16 +474,17 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                         <div>
                             <span class="text-[11px] font-mono text-slate-400">LIVE 64-BIT REGISTER HEX</span>
-                            <div id="live-register-hex" class="text-base sm:text-lg font-mono font-bold text-cyan-300">0xF942_6A01_8520_0012</div>
+                            <div id="live-register-hex" class="text-base sm:text-lg font-mono font-bold text-cyan-300">0x8000_6A01_8520_0012</div>
                         </div>
                         <div class="text-right font-mono">
                             <span class="text-[11px] text-slate-400">POPCNT (Active Voxels)</span>
-                            <div id="live-register-popcnt" class="text-base font-bold text-emerald-400">21 / 64 bits</div>
+                            <div id="live-register-popcnt" class="text-base font-bold text-emerald-400">12 / 64 bits</div>
                         </div>
                     </div>
 
-                    <!-- Dynamic 4-Slab Legend Cards -->
-                    <div id="fpga-slab-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    <!-- Fields of the chosen layout -->
+                    <p id="layout-status" class="text-xs text-slate-300" role="status"></p>
+                    <div id="layout-field-cards" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
 
                     <!-- 64-Bit Interactive Grid -->
                     <div class="space-y-1.5">
@@ -564,11 +541,12 @@
             <aside class="module-sources" aria-label="Module 02 sources and specs">
                 <span class="module-sources-label">Sources &amp; specs</span>
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md#pinned-fields" target="_blank" rel="noopener">RFC 01 · Form ID routing field</a>
-                <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology" target="_blank" rel="noopener">Kernel Ontology · one layout per Form ID</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/tree/main/SHD-CCP_Kernel_Ontology" target="_blank" rel="noopener">Kernel Ontology</a>
+                <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md" target="_blank" rel="noopener">The twelve default kernel layouts</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/base_64bit_tile.json" target="_blank" rel="noopener">Tile bounds &amp; Form ID header</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/01_Incubator_Experimental/proposed_pointers/kernel_0x4_voxel_cube.json" target="_blank" rel="noopener">Form 0x4 · Voxel Cube kernel (incubator)</a>
                 <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/test_vectors/einstein_tiles_forms_0_15.json" target="_blank" rel="noopener">Golden vectors · Forms 0–15</a>
-                <p class="module-sources-note">The four field views, the slab layout and the 2D kernel masks are teaching models; no specification defines them yet. The Form ID sits at bits 60–63 in both RFC 01 and the Kernel Ontology header, as decided on 2026-12-12 (D1).</p>
+                <p class="module-sources-note">The layouts are the ones the Kernel Ontology lists, bit for bit. The 4 × 4 slabs and the 2D kernel masks are a way to picture and edit any word; they are not fields. Until 28 December 2026 this module showed four views of its own, with the Form ID at bits 44–47. The Form ID sits at bits 60–63 in all twelve layouts (decision D1); only the legacy layout 13 has it elsewhere.</p>
             </aside>
         </section>
 
@@ -798,7 +776,7 @@
                 <!-- TTP Mode A Lossless Float Reconstructor -->
                 <div class="glass-sub rounded-2xl p-5 space-y-4">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono text-purple-300 uppercase">TTP Mode A (Form ID = 3)</span>
+                        <span class="text-xs font-mono text-purple-300 uppercase">TTP Mode A (fields of layout 10)</span>
                         <span class="text-xs font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">Illustrative decomposition</span>
                     </div>
                     <h3 class="text-base font-bold text-white">Coarse Value + Residual Demonstration</h3>
@@ -877,7 +855,7 @@
                 <a href="https://github.com/BioChainAI/Owl-Academy/blob/main/Library/SHD-CCP/Developer_Files-%5BUNORGANIZED%5D/SHD-CCP%20Big-Endian%20Hexadecimal%20-%20Binary%20Stream.pdf" target="_blank" rel="noopener">Big-endian hexadecimal / binary stream (PDF)</a>
                 <a href="https://github.com/BioChainAI/Ebayednoob/blob/main/research_papers/Quaternion_Compression.pdf" target="_blank" rel="noopener">Quaternion Compression (PDF)</a>
                 <a href="https://biochainai.github.io/Ebayednoob/Pages/Hyperbolic%20Lexicon/explainers/shdccp.html" target="_blank" rel="noopener">Implementation status: three layers, eight layouts</a>
-                <p class="module-sources-note">TTP is cited as BioChain AI design notes (Hoard 2026g); no standalone TTP specification is published in these repositories yet, and no Falcon or CRC32 code exists. Both calculators here are illustrative.</p>
+                <p class="module-sources-note">TTP is cited as BioChain AI design notes (Hoard 2026g); no standalone TTP specification is published in these repositories yet, and no Falcon or CRC32 code exists. Mode A’s five numbers, one FP16 residual and four FP8 values, have the same widths as the scaler and W, X, Y, Z of layout 10, the Owl codex packet. Reading the scaler as a residual would need a Kind of its own, and none is registered. Both calculators here are illustrative.</p>
             </aside>
         </section>
 
@@ -1015,6 +993,7 @@
             <!-- Section 3: Deconstructing the Key -->
             <div class="mb-10">
                 <h2 class="text-3xl font-bold text-cyan-200 mb-6 text-center">Deconstructing the Key: A Blueprint for a Digital Wave</h2>
+                <p class="text-cyan-300 text-lg leading-relaxed text-center max-w-3xl mx-auto mb-6">These are the fields of the Blackwell word, layout 2 of the <a href="https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md" target="_blank" rel="noopener" class="underline underline-offset-4">twelve default kernel layouts</a>, as the visualizer uses them.</p>
                 <div class="md:flex md:space-x-8 items-center">
                     <!-- Image -->
                     <div class="md:w-1/2 mb-6 md:mb-0">
@@ -1205,6 +1184,7 @@
     </div>
 
     <script defer src="assets/site-session.js"></script>
+    <script defer src="assets/kernel-layouts.js"></script>
     <script defer src="assets/explainer.js"></script>
     <script type="module" src="assets/devhub-gate.js"></script>
 
