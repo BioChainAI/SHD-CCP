@@ -1,16 +1,14 @@
 // Adapted from the user-provided Genesis Kernel visualization.
 (() => {
         document.body.classList.toggle('is-embedded', window.parent !== window);
+        // The Blackwell word, default layout 2 (00_Ontology_Core/default_layouts.json). Entry 0 here is bit 63 of the word.
         const BLACKWELL_SCHEMA = [
             ...Array(4).fill({ code: 'ST', name: 'Structural Form ID', class: 'bit-st', hex: 0x8b5cf6 }),
             ...Array(1).fill({ code: 'PT', name: 'Parity', class: 'bit-pt', hex: 0x9ca3af }),
-            ...Array(3).fill({ code: 'PL', name: 'Payload Scale', class: 'bit-pl', hex: 0x10b981 }),
-            ...Array(8).fill({ code: 'PL', name: 'Payload Scale', class: 'bit-pl', hex: 0x10b981 }),
-            ...Array(32).fill({ code: 'CO', name: 'Comp. Quaternion', class: 'bit-co', hex: 0xec4899 }),
-            ...Array(5).fill({ code: 'PL', name: 'Payload Scale', class: 'bit-pl', hex: 0x10b981 }),
-            ...Array(3).fill({ code: 'FR', name: 'Frequency ID', class: 'bit-fr', hex: 0x3b82f6 }),
-            ...Array(2).fill({ code: 'FR', name: 'Frequency ID', class: 'bit-fr', hex: 0x3b82f6 }),
             ...Array(3).fill({ code: 'SP', name: 'Spin Class', class: 'bit-sp', hex: 0xef4444 }),
+            ...Array(32).fill({ code: 'CO', name: 'Comp. Quaternion', class: 'bit-co', hex: 0xec4899 }),
+            ...Array(16).fill({ code: 'PL', name: 'Payload Scale', class: 'bit-pl', hex: 0x10b981 }),
+            ...Array(5).fill({ code: 'FR', name: 'Frequency ID', class: 'bit-fr', hex: 0x3b82f6 }),
             ...Array(3).fill({ code: 'AM', name: 'Amplitude ID', class: 'bit-am', hex: 0xf59e0b })
         ];
 
@@ -469,9 +467,9 @@
                 v.wireframe.geometry = currentEdgesGeo;
             });
 
-            const frVal = (voxels[53].bitValue << 4) | (voxels[54].bitValue << 3) |
-                          (voxels[55].bitValue << 2) | (voxels[56].bitValue << 1) | voxels[57].bitValue;
-            const spVal = (voxels[58].bitValue << 2) | (voxels[59].bitValue << 1) | voxels[60].bitValue;
+            const frVal = (voxels[56].bitValue << 4) | (voxels[57].bitValue << 3) |
+                          (voxels[58].bitValue << 2) | (voxels[59].bitValue << 1) | voxels[60].bitValue;
+            const spVal = (voxels[5].bitValue << 2) | (voxels[6].bitValue << 1) | voxels[7].bitValue;
             const amVal = (voxels[61].bitValue << 2) | (voxels[62].bitValue << 1) | voxels[63].bitValue;
 
             dynamicFreq = 1.0 + (frVal / 31.0) * 15.0;
