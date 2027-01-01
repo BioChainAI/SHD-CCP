@@ -143,7 +143,11 @@
         8: { name: 'EINSTEIN1_TILES', body: 'words', rowParity: false, reader: 'SHDCCP-EINSTEIN-1 tiles, Form at bits 40–43 (legacy layout, for reference only)' },
         9: { name: 'EINSTEIN2_TILES', body: 'words', rowParity: false, reader: 'SHDCCP-EINSTEIN-2 tiles, Form at bits 60–63' },
         10: { name: 'SEMIOTIC_WORDS', body: 'words', rowParity: true, reader: 'Relations in the 24 styles: style words and style links, each with even parity over 64 bits' },
+        11: { name: 'ORDER_LINKS', body: 'words', rowParity: true, reader: 'Step order: style links that say one step finishes before another starts, each with even parity over 64 bits' },
+        12: { name: 'BIBLE_VERSE_ADDRESS', body: 'words', rowParity: false, reader: 'Verse tiles, Form 5 at bits 60–63' },
+        13: { name: 'OWL_CODEX_PACKETS', body: 'words', rowParity: false, reader: 'Owl codex packets; their own parity bit covers the quaternion only' },
     };
+    const SEALED_BIT = 512;     // added to a Kind in a sealed frame, which this page does not open
     const KIND_ID = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [v.name, Number(k)]));
 
     function popcount(w) { let n = 0; w = BigInt(w); while (w) { n += Number(w & 1n); w >>= 1n; } return n; }
@@ -208,6 +212,7 @@
             let kind, seq, nbytes;
             try { [kind, seq, nbytes] = parseHeader(words[i]); }
             catch (e) { fatal = { at: i, error: e.message }; break; }
+            if (KINDS[kind ^ SEALED_BIT]) { fatal = { at: i, error: `segment ${segments.length}: kind ${kind} is a sealed frame of kind ${kind ^ SEALED_BIT}` }; break; }
             if (!KINDS[kind]) { fatal = { at: i, error: `segment ${segments.length}: unregistered kind ${kind}` }; break; }
             const n = Math.ceil(nbytes / 8);
             if (i + n + 2 > words.length) { fatal = { at: i, error: `segment ${seq}: truncated` }; break; }

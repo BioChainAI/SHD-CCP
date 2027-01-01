@@ -10,7 +10,7 @@ A segment is   H  B_1 .. B_n  T
   T   longitudinal (column) parity: H xor B_1 xor .. xor B_n.
 
 Every reader can check T without knowing the kind. Kinds whose words carry their own even parity
-(BLACKWELL_WORDS) add transverse (row) parity, and the two together locate and fix any single flipped bit.
+(BLACKWELL_WORDS, SEMIOTIC_WORDS, ORDER_LINKS) add transverse (row) parity, and the two together locate and fix any single flipped bit.
 """
 
 import json
@@ -21,7 +21,9 @@ import ontology as ont
 
 M64 = (1 << 64) - 1
 FRAME_FIRST = 1
-KINDS = {int(k): v for k, v in json.loads((ont.CORE / "carrier_kinds.json").read_text())["kinds"].items()}
+REGISTRY = json.loads((ont.CORE / "carrier_kinds.json").read_text())
+KINDS = {int(k): v for k, v in REGISTRY["kinds"].items()}
+SEALED_BIT = REGISTRY["sealed_bit"]                   # added to a Kind in a sealed frame (sealed_frame.py)
 KIND_ID = {v["name"]: k for k, v in KINDS.items()}
 
 
@@ -85,6 +87,8 @@ def open_envelope(words: list[int]) -> list[Segment]:
     segs, i = [], 0
     while i < len(words):
         kind, seq, nbytes = parse_header(words[i])
+        if kind ^ SEALED_BIT in KINDS:
+            raise ValueError(f"segment {len(segs)}: kind {kind} is a sealed frame; open it with sealed_frame.py")
         if kind not in KINDS:
             raise ValueError(f"segment {len(segs)}: unregistered kind {kind}")
         n = -(-nbytes // 8)

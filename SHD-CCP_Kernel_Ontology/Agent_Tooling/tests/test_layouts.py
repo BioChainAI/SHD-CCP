@@ -133,3 +133,62 @@ def test_the_claims_registry_lists_every_default_layout():
     live = {x["default_layout"] for x in claims if "default_layout" in x}
     assert live == {f"{x['number']}" for x in ly.SPEC["layouts"][:2] + ly.SPEC["layouts"][7:]} | {"3-7"}
     assert all("default_layout" in x or "superseded_by" in x for x in claims)
+
+
+def before(a, b, **v):
+    return link(**{"from": a, "to": b, "style": ly.LINKS, "amount": 1000, "back": 1, **v})
+
+
+def order(*links, steps=3):
+    env = ix.open_envelope(ix.seal([seg("EINSTEIN2_TILES", *[TILE] * steps), seg(ly.ORDER, *links)]))
+    return ly.orders(env)
+
+
+def test_order_links_say_which_step_comes_first():
+    assert before(0, 1) == 0xF80000000157E801
+    assert order(before(0, 1), before(1, 2, amount=700)) == [((0, 0), 1000, (0, 1)), ((0, 1), 700, (0, 2))]
+    assert through(seg("EINSTEIN2_TILES", TILE, TILE), seg(ly.ORDER, before(0, 1))) == []      # not a Kind 10 relation
+
+
+@pytest.mark.parametrize("links, why", [
+    ((before(0, 1), before(1, 2), before(2, 0)), "loop"),
+    ((before(1, 1),), "loop"),
+    ((before(0, 1, style=2),), "LINKS"),
+    ((before(0, 1, back=0), before(0, 1)), "not to a step"),
+    ((before(0, 3),), "only 3 words"),
+])
+def test_bad_orders_are_refused(links, why):
+    with pytest.raises(ValueError, match=why):
+        order(*links)
+
+
+def test_a_loop_across_two_segments_is_refused():
+    steps = seg("EINSTEIN2_TILES", TILE, TILE)
+    with pytest.raises(ValueError, match="loop"):
+        ly.orders([steps, seg(ly.ORDER, before(0, 1)), seg(ly.ORDER, before(1, 0, back=2))])
+
+
+def test_a_lost_segment_keeps_its_place():
+    steps = seg("EINSTEIN2_TILES", TILE, TILE)
+    assert ly.orders([steps, None, seg(ly.ORDER, before(0, 1, back=2))]) == [((0, 0), 1000, (0, 1))]
+    with pytest.raises(ValueError, match="was lost"):
+        ly.orders([steps, None, seg(ly.ORDER, before(0, 1))])
+
+
+def test_any_single_flip_in_an_order_segment_is_repaired():
+    body = [before(0, 1), before(1, 2)]
+    for word in range(2):
+        for bit in range(64):
+            env = ix.seal([seg(ly.ORDER, *body)])
+            env[1 + word] ^= 1 << bit
+            assert ix.open_envelope(env)[0].words == body
+
+
+def test_verse_and_owl_words_travel_but_cannot_be_repaired():
+    verse = ly.pack("verse-tile", gate=0xC0, scheme=5, witness=1, rx=5, ry=6, rz=7)
+    for kind, word in (("BIBLE_VERSE_ADDRESS", verse), ("OWL_CODEX_PACKETS", ly.pack("owl-codex-packet", form_id=3, scaler=0x3C00))):
+        env = ix.seal([seg(kind, word)])
+        assert ix.open_envelope(env)[0].words == [word]
+        env[1] ^= 1 << 60
+        with pytest.raises(ValueError, match="column parity"):
+            ix.open_envelope(env)

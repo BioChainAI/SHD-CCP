@@ -14,20 +14,20 @@ Every 64-bit word in the BioChain ecosystem uses one of twelve layouts. All twel
 | 6 | IV Memory | Twelve engine states | 12–14 | 1 |
 | 7 | V Carrier | The header of an envelope | 15 | 1, and every envelope |
 | 8 | RFC 01 tile | Form, South Halo and 52 open bits | 0–15 | none yet |
-| 9 | Verse tile | A scripture address | 5 | none yet (`BIBLE_VERSE_ADDRESS`) |
-| 10 | Owl codex packet | A token as a quaternion and a scaler | 0–15 | none yet |
+| 9 | Verse tile | A scripture address | 5 | 12 |
+| 10 | Owl codex packet | A token as a quaternion and a scaler | 0–15 | 13 |
 | 11 | **Style word** | A Blackwell word with one of the 24 styles | 0–14 | 10 |
-| 12 | **Style link** | A relation between two words, by position | 15 | 10 |
+| 12 | **Style link** | A relation between two words, by position | 15 | 10, 11 |
 | 13 | *Legacy Einstein tile* | *Tiles written before 2026-12-27* | *0–15* | *8* |
 
-Layouts 3 to 7 are the default kernels of the [five canonical modes](five_canonical_modes.md). Layouts 8 to 10 are declared by the files or programs that use them. They need a registered Kind before they can travel in an [envelope](stream_interop.md).
+Layouts 3 to 7 are the default kernels of the [five canonical modes](five_canonical_modes.md). Layout 8 has no Kind, so it cannot travel in an [envelope](stream_interop.md) yet. What each Form puts in its 52 open bits is not settled, so a reader could not use the code. Once one Form's fields are settled, that use gets its own Kind.
 
 ## How twelve layouts cover new data
 
 The set is closed. New data does not get a new layout:
 
 1. Pick the default layout whose fields fit. The Einstein tile, RFC 01 tile and Carrier have the most open space.
-2. Register a new [Carrier Kind](carrier_kinds.json) that says how the fields are read. There are 1022 usable Kinds.
+2. Register a new [Carrier Kind](carrier_kinds.json) that says how the fields are read. There are 510 Kinds to assign, 1 to 510. The top bit of the field marks a [sealed frame](stream_interop.md#sealed-frames).
 3. If one word is too small, use several. The envelope and the Carrier's Frame and Sequence fields hold them together.
 4. To relate two words, add a style link. The words themselves do not change.
 
@@ -62,7 +62,7 @@ Kind 10 carries relations. Its 24 styles are listed by number in `default_layout
 
 - `back` picks the segment: 0 is the link's own segment, 1 is the one before it, up to 255.
 - `from` and `to` are word positions in that segment's body, starting at 0.
-- The segment must hold words (Kinds 1, 3, 8, 9 or 10). Kinds 2 and 4 hold bytes and cannot be linked into.
+- The segment must hold words (any Kind whose body is `words` in the registry). Kinds 2 and 4 hold bytes and cannot be linked into.
 - A link always has a style.
 
 The style word can only relate Blackwell words that sit next to each other. The link relates words of any layout, in any order, without touching them, so signed or hashed words keep their hashes. It is Form 15 because that Form is already the escape to an outside table in `SHDCCP-EINSTEIN-2` and the LINK gate in Owl Academy's reading.
@@ -75,6 +75,29 @@ A link names positions, not contents. If segments are reordered or words are ins
 | :--- | :--- |
 | `9889CE71261658AA` | A style word: "rain" CAUSES the next word, 60% |
 | `F000000001165801` | A style link: word 0 CAUSES word 1 in the segment before, 60% |
+
+## Kind 11: `ORDER_LINKS`
+
+Kind 11 says which step comes before which. Every word is a style link (layout 12), read with its own rules:
+
+- `from` finishes before `to` starts. Two steps with no path of links between them may overlap.
+- The style is always LINKS (10) and `on` is 1, because order alone claims no cause. A step that *needs* another is a REQUIRES link in Kind 10.
+- `amount` is the confidence in that order, 1–1000 in tenths of a percent. 0 means not stated.
+- `from`, `to` and `back` point to places as they do in Kind 10. A link may not point into a Kind 11 segment, because links are not steps.
+- The links of an envelope may not form a loop. A reader refuses the whole set.
+
+Every word has even parity at bit 59, so any single flipped bit in the segment can be repaired. `orders` in the reference codec reads the links and checks for loops.
+
+| Word | Meaning |
+| :--- | :--- |
+| `F80000000157E801` | Word 0 finishes before word 1 starts, in the segment before, 100% |
+
+## Kinds 12 and 13: words that are already written
+
+- **Kind 12, `BIBLE_VERSE_ADDRESS`** carries verse tiles (layout 9). The reader in Ebayednoob already uses this name and refuses malformed tiles. It has no row parity. Whether the tile adopts parity at bit 59 is still an open question there.
+- **Kind 13, `OWL_CODEX_PACKETS`** carries Owl codex packets (layout 10). The parity bit at 32 covers only the quaternion. The Form and the scaler are not covered, so the registry does not promise row parity.
+
+In both, the envelope detects a single flipped bit but cannot repair it.
 
 ## Layout 13: the legacy Einstein tile
 

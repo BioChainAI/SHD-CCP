@@ -12,7 +12,7 @@
     "genesis": "BioChainAI/SHD-CCP genesis/assets/genesis.js, STRUCTURAL_FORMS",
     "rfc01": "BioChainAI/SHD-CCP Geometric_Engine/ecosystem/SHD-CCP/geometric-engine-spec/rfcs/01_einstein_tile_64bit.md",
     "five_modes": "00_Ontology_Core/five_canonical_modes.md",
-    "default_layouts": "00_Ontology_Core/default_layouts.md (the twelve default layouts, Kind 10)",
+    "default_layouts": "00_Ontology_Core/default_layouts.md (the twelve default layouts, Kinds 10 and 11)",
     "lexicon_0xA": "BioChainAI/Ebayednoob Pages/Hyperbolic Lexicon/proposals/SHD-CCP-kernel-hyperbolic-address.md",
     "bible_verse_1": "Geometric Scripture project files, verse-tile-spec/BIBLE-VERSE-1_einstein_tile_profile.md (draft, no PR)"
   },
@@ -24,11 +24,11 @@
     { "id": "einstein1", "superseded_by": "einstein2", "name": "SHDCCP-EINSTEIN-1 (and Ebayednoob orbital packTile)", "form": [40, 43], "fields": [["core", 0, 31], ["scale", 32, 35], ["stream_slot", 36, 39], ["step_index", 44, 47], ["gate", 48, 55], ["structure", 56, 57], ["wheel_unit", 58, 60], ["cycle_step", 61, 63]], "users": ["SHD-CCP-core codecs (C, Python, Rust, C#, TypeScript)", "Geometric-Labs tile_codec.py", "Ebayednoob scripts/geometric-build/orbital_core.js", "BIBLE-VERSE-1 draft"] },
     { "id": "rfc01-0.2", "default_layout": "8", "name": "RFC 01 draft tile 0.2.0", "form": [60, 63], "fields": [["payload", 0, 51], ["south_halo", 52, 59]], "users": ["SHD-CCP RFC 01 (draft, layout not frozen)", "its six language bindings and golden vectors"] },
     { "id": "rfc01", "superseded_by": "rfc01-0.2", "name": "RFC 01 draft tile", "form": [36, 39], "fields": [["payload", 0, 35], ["payload", 40, 55], ["south_halo", 56, 63]], "users": ["SHD-CCP RFC 01 (draft, layout not frozen)", "its six language bindings and golden vectors"] },
-    { "id": "text_to_codex-2", "default_layout": "10", "name": "Owl text_to_codex, Form at the top", "form": [60, 63], "fields": [["WXYZ_fp8", 0, 31], ["parity", 32, 32], ["amp", 33, 35], ["spin", 36, 38], ["freq", 39, 43], ["fp16_scaler", 44, 59]], "users": ["Owl-Academy Library/Experimental_Systems/Ontological_Codex/text_to_codex.py and converter.html"] },
+    { "id": "text_to_codex-2", "default_layout": "10", "name": "Owl text_to_codex, Form at the top (carrier kind 13)", "form": [60, 63], "fields": [["WXYZ_fp8", 0, 31], ["parity", 32, 32], ["amp", 33, 35], ["spin", 36, 38], ["freq", 39, 43], ["fp16_scaler", 44, 59]], "users": ["Owl-Academy Library/Experimental_Systems/Ontological_Codex/text_to_codex.py and converter.html"] },
     { "id": "text_to_codex", "superseded_by": "text_to_codex-2", "name": "Owl text_to_codex", "form": [36, 39], "fields": [["WXYZ_fp8", 0, 31], ["parity", 32, 32], ["amp", 33, 35], ["spin", 40, 42], ["freq", 43, 47], ["fp16_scaler", 48, 63]], "users": ["Owl-Academy Library/Experimental_Systems/Ontological_Codex/text_to_codex.py"] },
-    { "id": "verse", "default_layout": "9", "name": "Verse tile (BIBLE_VERSE_ADDRESS)", "form": [60, 63], "fields": [["rz", 0, 9], ["ry", 10, 19], ["rx", 20, 29], ["zero", 30, 35], ["witness", 36, 39], ["scheme", 40, 43], ["zero", 44, 47], ["gate", 48, 55], ["zero", 56, 59]], "users": ["Ebayednoob Pages/Abrahamic Cube/scripture/", "BioChain-AI scripture-geometry-explorer"] },
+    { "id": "verse", "default_layout": "9", "name": "Verse tile (BIBLE_VERSE_ADDRESS, carrier kind 12)", "form": [60, 63], "fields": [["rz", 0, 9], ["ry", 10, 19], ["rx", 20, 29], ["zero", 30, 35], ["witness", 36, 39], ["scheme", 40, 43], ["zero", 44, 47], ["gate", 48, 55], ["zero", 56, 59]], "users": ["Ebayednoob Pages/Abrahamic Cube/scripture/", "BioChain-AI scripture-geometry-explorer"] },
     { "id": "style-word", "default_layout": "11", "name": "Style word (carrier kind 10)", "form": [60, 63], "fields": [["amp", 0, 2], ["freq", 3, 7], ["amount", 8, 17], ["on", 18, 18], ["style", 19, 23], ["core", 24, 55], ["spin", 56, 58], ["parity", 59, 59]], "users": ["Ebayednoob Pages/Geometric Semiotics/"] },
-    { "id": "style-link", "default_layout": "12", "name": "Style link (carrier kind 10)", "form": [60, 63], "fields": [["back", 0, 7], ["amount", 8, 17], ["on", 18, 18], ["style", 19, 23], ["to", 24, 39], ["from", 40, 55], ["reserved", 56, 58], ["parity", 59, 59]], "users": ["SHD-CCP Agent_Tooling/layouts.py", "Ebayednoob Pages/Geometric Semiotics/"] },
+    { "id": "style-link", "default_layout": "12", "name": "Style link (carrier kinds 10 and 11)", "form": [60, 63], "fields": [["back", 0, 7], ["amount", 8, 17], ["on", 18, 18], ["style", 19, 23], ["to", 24, 39], ["from", 40, 55], ["reserved", 56, 58], ["parity", 59, 59]], "users": ["SHD-CCP Agent_Tooling/layouts.py", "Ebayednoob Pages/Geometric Semiotics/"] },
     { "id": "z-slabs", "superseded_by": "five-modes", "name": "Explainer Z-slabs before 2026-12-28 (toroidal mode)", "form": [44, 47], "fields": [], "users": ["SHD-CCP assets/explainer.js (teaching page)"] }
   ],
   "claims": [
@@ -116,6 +116,7 @@
 
     { "form": 9, "position": "60-63", "consumer": "Kind 10 (SEMIOTIC_WORDS)", "name": "style word for a text; Forms 0-14 are all style words" },
     { "form": 15, "position": "60-63", "consumer": "Kind 10 (SEMIOTIC_WORDS)", "name": "style link between two words" },
+    { "form": 15, "position": "60-63", "consumer": "Kind 11 (ORDER_LINKS)", "name": "order link: one word's step finishes before another's starts" },
 
     { "form": 0, "position": "40-43", "consumer": "SHDCCP-EINSTEIN-1 (legacy)", "name": "smallest_three_lossy_quaternion" },
     { "form": 1, "position": "40-43", "consumer": "SHDCCP-EINSTEIN-1 (legacy)", "name": "doubled_hurwitz_exact_core" },
