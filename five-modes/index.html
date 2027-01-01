@@ -139,14 +139,14 @@
     <h3>V · Carrier: the escape form</h3>
     <p>All 16 Form values are already claimed somewhere, so new kinds of data get a 10-bit <em>Kind</em> from a registry kept above the word, not a Form. Frame and Sequence let one record span many words:</p>
     <p class="formula">$$\underbrace{\texttt{F}}_{60\text{–}63}\;\underbrace{\text{Frame}}_{2}\;\underbrace{\text{Kind}}_{10}\;\underbrace{\text{Sequence}}_{16}\;\underbrace{\text{Payload}}_{32}$$</p>
-    <p>Kinds 0 and 1023 are reserved, leaving 1022 namespaces. Sequence wraps after $2^{16}$ words.</p>
+    <p>The top bit of the Kind marks a sealed frame, which leaves 510 Kinds to assign, 1 to 510. Sequence wraps after $2^{16}$ words.</p>
   </article>
 
   <article class="card wide">
     <h3>Dual parity: rows × columns</h3>
     <p>A segment is $H\,B_1\ldots B_n\,T$. The column (longitudinal) parity word and the receiver’s syndrome are</p>
     <p class="formula">$$T=H\oplus\bigoplus_{j=1}^{n}B_j,\qquad S=H\oplus\bigoplus_{j=1}^{n}B'_j\oplus T'$$</p>
-    <p>Any reader can test $S=0$ without knowing the Kind. That catches every single flipped bit and any odd number of flips in one bit column. Blackwell words (Kind 3) also carry their own even parity, a row check $r_j=\operatorname{popcount}(B'_j)\bmod 2$ that costs no extra bits. Together they form a 2-D parity grid over the body:</p>
+    <p>Any reader can test $S=0$ without knowing the Kind. That catches every single flipped bit and any odd number of flips in one bit column. Blackwell words (Kind 3), relations (Kind 10) and order links (Kind 11) also carry their own even parity, a row check $r_j=\operatorname{popcount}(B'_j)\bmod 2$ that costs no extra bits. Together they form a 2-D parity grid over the body:</p>
     <ul>
       <li>one flip in body word $j$, bit $b$ ⇒ exactly one odd row $j$ and $S=2^b$ ⇒ flip it back: <strong>corrected</strong>;</li>
       <li>two flips in one word ⇒ the row check cancels but $S\neq0$ ⇒ <strong>refused</strong>;</li>

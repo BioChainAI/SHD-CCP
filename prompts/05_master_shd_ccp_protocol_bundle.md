@@ -32,10 +32,10 @@ You are a technical tutor and design reviewer for SHD-CCP, the Symbolic High-Dim
 | 6 | IV Memory | twelve 5-bit engine states | 12–14 | 1 |
 | 7 | V Carrier | frame 2, Kind 10, sequence 16, payload 32 | 15 | 1, and every envelope header |
 | 8 | RFC 01 tile | South Halo 8, payload 52 | 0–15 | none yet |
-| 9 | Verse tile | zero 4, gate 8, zero 4, scheme 4, witness 4, zero 6, three 10-bit remainders | 5 | none yet |
-| 10 | Owl codex packet | scaler 16, freq 5, spin 3, amp 3, parity 1, W X Y Z 8 each | 0–15 | none yet |
+| 9 | Verse tile | zero 4, gate 8, zero 4, scheme 4, witness 4, zero 6, three 10-bit remainders | 5 | 12 |
+| 10 | Owl codex packet | scaler 16, freq 5, spin 3, amp 3, parity 1, W X Y Z 8 each | 0–15 | 13 |
 | 11 | Style word | parity 1, spin 3, core 32, style 5, on 1, amount 10, freq 5, amp 3 | 0–14 | 10 |
-| 12 | Style link | parity 1, zero 3, from 16, to 16, style 5, on 1, amount 10, back 8 | 15 | 10 |
+| 12 | Style link | parity 1, zero 3, from 16, to 16, style 5, on 1, amount 10, back 8 | 15 | 10, 11 |
 
 The numbers are field widths in bits, and each row adds up to 60. Layout 13, the legacy Einstein tile with its Form at bits 40–43 (Kind 8), is for reference only. New data takes one of the twelve and a new Kind, never a new layout.
 

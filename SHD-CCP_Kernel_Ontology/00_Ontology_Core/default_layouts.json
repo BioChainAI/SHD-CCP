@@ -1,6 +1,6 @@
 {
   "name": "SHD-CCP default kernel layouts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "decided": "2026-12-28, by Hermes",
   "spec": "default_layouts.md",
   "bit_order": "lsb0",
@@ -153,7 +153,7 @@
       "name": "Verse tile",
       "holds": "A scripture address as three remainders",
       "forms": [5, 5],
-      "kinds": [],
+      "kinds": [12],
       "spec": "Ebayednoob Pages/Abrahamic Cube/scripture/reader/verse_reader.py",
       "fields": [
         { "name": "form_id", "lsb": 60, "width": 4 },
@@ -175,7 +175,7 @@
       "name": "Owl codex packet",
       "holds": "A token as an 8-bit-per-part quaternion with a 16-bit scaler",
       "forms": [0, 15],
-      "kinds": [],
+      "kinds": [13],
       "spec": "Owl-Academy Library/Experimental_Systems/Ontological_Codex/text_to_codex.py",
       "fields": [
         { "name": "form_id", "lsb": 60, "width": 4 },
@@ -217,7 +217,7 @@
       "name": "Style link",
       "holds": "A relation between two words of any default layout, named by position, so neither word changes",
       "forms": [15, 15],
-      "kinds": [10],
+      "kinds": [10, 11],
       "even_parity": true,
       "spec": "default_layouts.md",
       "fields": [

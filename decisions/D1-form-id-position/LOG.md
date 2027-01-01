@@ -4,6 +4,7 @@ Newest first. Each entry: date, what happened, where it is recorded.
 
 | Date | Entry | Where |
 | :--- | :--- | :--- |
+| 2027-01-01 | Kinds 11 `ORDER_LINKS`, 12 `BIBLE_VERSE_ADDRESS` and 13 `OWL_CODEX_PACKETS` registered at Hermes's request. The top bit of the Kind now marks a sealed frame, which leaves 510 Kinds to assign. Layout 8 still has no Kind. | `00_Ontology_Core/carrier_kinds.json`, `stream_interop.md` |
 | 2026-12-28 | The twelve default layouts are fixed at Hermes's request, all with the Form at 60–63. The old Einstein tile (Kind 8) is the legacy layout, for reference only. Kind 10 `SEMIOTIC_WORDS` registered. `genesis.js` moved to the Blackwell field order. | `00_Ontology_Core/default_layouts.md` |
 | 2026-12-27 | Migration steps 1–4 carried out at Hermes's request: old layout registered as Kind 8 `EINSTEIN1_TILES`, new layout `SHDCCP-EINSTEIN-2` as Kind 9, RFC 01 amended to 0.2.0, claims updated. | README, "Migration record" |
 | 2026-12-12 | **Decided: option A, bits 60–63**, chosen by Hermes (the recommended option). Status `[DECIDED]`. Next: migration steps 1–4 in the README. | This folder; `/decisions/#/decisions/D1` |

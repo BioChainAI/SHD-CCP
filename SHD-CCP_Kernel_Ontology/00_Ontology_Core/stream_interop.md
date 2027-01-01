@@ -49,6 +49,10 @@ Kinds are registered in [`carrier_kinds.json`](carrier_kinds.json):
 | 8 | EINSTEIN1_TILES | `SHDCCP-EINSTEIN-1` tiles, Form ID at bits 40–43. The legacy layout: kept for reference, never written | no |
 | 9 | EINSTEIN2_TILES | `SHDCCP-EINSTEIN-2` tiles, Form ID at bits 60–63 | no |
 | 10 | SEMIOTIC_WORDS | Relations in the 24 styles: style words, and style links between words of any segment | yes |
+| 11 | ORDER_LINKS | Step order: style links that say one word's step finishes before another's starts | yes |
+| 12 | BIBLE_VERSE_ADDRESS | Verse tiles | no |
+| 13 | OWL_CODEX_PACKETS | Owl codex packets. Their own parity bit covers the quaternion only | no |
+| 512 + Kind | *(sealed)* | the same Kind in a [sealed frame](#sealed-frames) | – |
 
 Each Kind of words uses one of the [twelve default layouts](default_layouts.md).
 
@@ -59,7 +63,35 @@ The envelope has two independent parity checks:
 1. **Column parity (T).** It covers every segment, and any reader can check it without knowing the kind. It detects any single flipped bit, and any odd number of flips in one bit column.
 2. **Row parity.** This is the even parity that Blackwell words already carry, so it costs no extra bits.
 
-In a BLACKWELL_WORDS or SEMIOTIC_WORDS segment the two checks form a 2D parity grid. The row with odd parity and the set bit in the column syndrome cross at exactly one bit, so any single flipped bit is located and corrected. Two flips in one word cancel the row check but not the column check, so they are detected and refused. In segments without row parity, the column check detects damage but cannot correct it.
+In a BLACKWELL_WORDS, SEMIOTIC_WORDS or ORDER_LINKS segment the two checks form a 2D parity grid. The row with odd parity and the set bit in the column syndrome cross at exactly one bit, so any single flipped bit is located and corrected. Two flips in one word cancel the row check but not the column check, so they are detected and refused. In segments without row parity, the column check detects damage but cannot correct it.
+
+## Sealed frames
+
+**Status:** the Kind bit and the frame are registered. The design has had no outside security review, so do not protect live traffic with it yet.
+
+An envelope's parity catches accidents, not a forger, who can recompute it. A sealed frame carries one segment of up to eight words in 128 bytes, with a keyed tag. The tag also lets the receiver repair more damage.
+
+| Lane (8 bytes each) | Holds |
+| :--- | :--- |
+| 0 | The header **H**, with 512 added to the Kind. Sequence is the low 16 bits of the frame number |
+| 1–8 | The body, padded with zero words |
+| 9 | The tag, in the place of **T** |
+| 10–15 | Six repair lanes over lanes 0–9 |
+
+- **Kind.** The top bit of the 10-bit field means "sealed". Sealed Kind 9 is 521. A reader that does not know the bit refuses the header.
+- **Tag.** SipHash-2-4 with a 16-byte key, over lanes 0–8 and then the frame number shifted right by 16, as an 8-byte number. Every lane is big-endian.
+- **Frame number.** 48 bits. Only the low 16 are sent. The receiver picks the number nearest the last good one, as in RFC 3711, and refuses a number it has already accepted. Each sender has its own key and never uses a number twice under it.
+- **Repair lanes.** Reed–Solomon over GF(256) with polynomial 0x11D, one code per byte column. Row *i* has the coefficients 1 / (*i* ⊕ (6 + *j*)) for lane *j*.
+- **Opening.** The receiver tries every set of 0 to 6 suspect lanes and accepts only a repair whose tag matches. It then clears the bit, drops the padding and rebuilds **T**, so what it hands on is an ordinary envelope.
+
+Up to six corrupted lanes in any position are repaired. Without the tag, the same six repair lanes can guarantee only three. The tests and the measurements are in hyper-cap, [`research/plan-and-seal`](https://github.com/BioChainAI/hyper-cap/tree/main/research/plan-and-seal).
+
+What it does not do:
+
+- It does not hide the content. Encrypt first if that matters.
+- A frame that cannot be repaired costs 14,893 attempts. Limit that search for each sender. The attempts also lower the best odds of a forgery to about 1 in 2<sup>50</sup> per frame.
+- If about 32,768 frames in a row are lost, the two sides disagree on the frame number and frames are refused until the full number is sent again.
+- `back` in a link counts segments. When each frame is one segment, keep an empty place (`None`) for a lost frame, or links will point to the wrong words.
 
 ## What this gives each system
 
@@ -71,7 +103,7 @@ In a BLACKWELL_WORDS or SEMIOTIC_WORDS segment the two checks form a 2D parity g
 
 ## Limits
 
-- The header word has no parity of its own. Damage to a header is detected through T, or through a broken length, but is not corrected.
+- In an ordinary envelope, the header word has no parity of its own. Damage to a header is detected through T, or through a broken length, but is not corrected.
 - In Blackwell reading, a header's Form 0xF is Owl's LINK gate. Do not feed an envelope to a Blackwell reader directly. Open it first.
 - Sequence is 16 bits, so it wraps after 65,536 segments. Body length is at most 2³² − 1 bytes.
 
@@ -82,3 +114,5 @@ In a BLACKWELL_WORDS or SEMIOTIC_WORDS segment the two checks form a 2D parity g
 - every single-bit flip in a Blackwell segment is corrected;
 - single flips elsewhere are detected;
 - a double flip in one word is refused.
+
+`Agent_Tooling/sealed_frame.py` seals and opens frames. `Agent_Tooling/tests/test_sealed_frame.py` checks it against the published SipHash vector and a frame written by hyper-cap's independent code.

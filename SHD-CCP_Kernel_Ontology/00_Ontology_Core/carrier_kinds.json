@@ -1,8 +1,10 @@
 {
   "name": "SHD-CCP Carrier Kind registry",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "spec": "stream_interop.md",
-  "note": "Kind is the 10-bit field of the Mode V Octahedral Carrier (Form 0xF, bits 48-57). It names how the words of a segment are read. 0 and 1023 are reserved. 5-7 are held for the scripture Kinds proposed in decisions/forms (SCRIPTURE_REF, SCRIPTURE_OVERLAY, CONTEXT_RECORD) and are not registered. The layout of the words in each Kind is one of the twelve in default_layouts.json; Kind 8 is the legacy layout.",
+  "note": "Kind is the 10-bit field of the Mode V Octahedral Carrier (Form 0xF, bits 48-57). It names how the words of a segment are read. The top bit of the Kind (512) marks a sealed frame: sealed_bit + Kind is the sealed form of that Kind, so sealed Kind 9 is 521 and only 1-510 can be assigned. 0, 511, 512 and 1023 are reserved. 5-7 are held for the scripture Kinds proposed in decisions/forms (SCRIPTURE_REF, SCRIPTURE_OVERLAY, CONTEXT_RECORD) and are not registered. The layout of the words in each Kind is one of the twelve in default_layouts.json; Kind 8 is the legacy layout.",
+  "sealed_bit": 512,
+  "assignable": [1, 510],
   "kinds": {
     "1": { "name": "FIVE_MODES_TILES", "body": "words", "row_parity": false, "reader": "five canonical modes (mode = form == 0xF ? 5 : (form >> 2) + 1)" },
     "2": { "name": "SHDCCP2_STREAM",   "body": "bytes", "row_parity": false, "reader": "RFC 07 shdccp/2 framed stream: packet, 32-bit residual length, residual; carried as binary, re-hexed canonically (packet upper case, rest lower case)" },
@@ -10,6 +12,9 @@
     "4": { "name": "LEXICON2_TEXT",    "body": "bytes", "row_parity": false, "reader": "Owl Academy LEXICON/2 text, UTF-8 (Lexicon Explorer)" },
     "8": { "name": "EINSTEIN1_TILES",  "body": "words", "row_parity": false, "reader": "SHDCCP-EINSTEIN-1 tiles, Form ID at bits 40-43 (legacy layout, for reference only; SHD-CCP-core spec/shdccp_einstein_v1.json). Never written: convert with SHD-CCP-core tile.upgrade" },
     "9": { "name": "EINSTEIN2_TILES",  "body": "words", "row_parity": false, "reader": "SHDCCP-EINSTEIN-2 tiles, Form ID at bits 60-63 (SHD-CCP-core spec/shdccp_einstein_v2.json)" },
-    "10": { "name": "SEMIOTIC_WORDS", "body": "words", "row_parity": true,  "reader": "Relations in the 24 styles, every word even parity over 64 bits: Form 0xF is a style link, any other Form is a style word (default_layouts.md)" }
+    "10": { "name": "SEMIOTIC_WORDS", "body": "words", "row_parity": true,  "reader": "Relations in the 24 styles, every word even parity over 64 bits: Form 0xF is a style link, any other Form is a style word (default_layouts.md)" },
+    "11": { "name": "ORDER_LINKS", "body": "words", "row_parity": true,  "reader": "Step order, every word a style link with even parity over 64 bits: from finishes before to starts. The style is always LINKS (10), amount is confidence, and a loop is refused (default_layouts.md)" },
+    "12": { "name": "BIBLE_VERSE_ADDRESS", "body": "words", "row_parity": false, "reader": "Verse tiles, Form 0x5 at bits 60-63 (Ebayednoob Pages/Abrahamic Cube/scripture/reader/verse_reader.py)" },
+    "13": { "name": "OWL_CODEX_PACKETS", "body": "words", "row_parity": false, "reader": "Owl codex packets from Owl Academy text_to_codex. The parity bit at 32 covers the quaternion (bits 0-31) only, so no bit can be repaired from it" }
   }
 }

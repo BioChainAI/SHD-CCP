@@ -398,7 +398,7 @@
             const kind = KINDS[v.Kind];
             const bytes = [24, 16, 8, 0].map(s => (v.Carried_Payload >>> s) & 0xFF);
             const ascii = bytes.map(b => b >= 32 && b < 127 ? String.fromCharCode(b) : '·').join('');
-            out.push(h('p', {}, `Frame ${v.Frame} (${frames[v.Frame]}), Kind ${v.Kind} = ${kind ? kind.name : (v.Kind === 0 || v.Kind === 1023 ? 'reserved' : 'not registered')}, Sequence ${v.Sequence}. Payload as bytes: ${bytes.map(b => b.toString(16).padStart(2, '0')).join(' ')} “${ascii}”.`));
+            out.push(h('p', {}, `Frame ${v.Frame} (${frames[v.Frame]}), Kind ${v.Kind} = ${kind ? kind.name : (KINDS[v.Kind ^ 512] ? `sealed ${KINDS[v.Kind ^ 512].name}` : [0, 511, 512, 1023].includes(v.Kind) ? 'reserved' : 'not registered')}, Sequence ${v.Sequence}. Payload as bytes: ${bytes.map(b => b.toString(16).padStart(2, '0')).join(' ')} “${ascii}”.`));
             if (v.Frame === 1 && kind) out.push(h('p', {}, `With Frame 1 this is shaped like an envelope header: a segment of Kind ${v.Kind} whose body is ${v.Carried_Payload} bytes.`));
         }
         return out;

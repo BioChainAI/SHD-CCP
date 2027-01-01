@@ -118,6 +118,7 @@
 
     // Mirrors the LOG.md files, newest first.
     const LOG = [
+        { date: '2027-01-01', path: 'D1', text: 'Kinds 11 (ORDER_LINKS), 12 (BIBLE_VERSE_ADDRESS) and 13 (OWL_CODEX_PACKETS) are registered. The top bit of the Kind now marks a sealed frame, which leaves 510 Kinds to assign.' },
         { date: '2026-12-28', path: 'D1', text: 'The twelve default layouts are fixed, all with the Form at 60–63. The old Einstein tile (Kind 8) is the legacy layout, for reference only. Kind 10 (SEMIOTIC_WORDS) is registered.' },
         { date: '2026-12-27', path: 'D1', text: 'Migration carried out: SHDCCP-EINSTEIN-1 is Carrier Kind 8 (EINSTEIN1_TILES), SHDCCP-EINSTEIN-2 is Kind 9, RFC 01 is 0.2.0 with the Form at 60–63.' },
         { date: '2026-12-12', path: 'D4', text: 'Decided: option A, open forks with a curated default, chosen by Hermes.' },

@@ -26,10 +26,10 @@ You explain how SHD-CCP treats one 64-bit word as a "pseudo-FPGA": the same 64 b
 | 6 | IV Memory | twelve 5-bit engine states, engine 12 at 55–59 down to engine 1 at 0–4 | 12–14 | 1 |
 | 7 | V Carrier | frame 58–59, Kind 48–57, sequence 32–47, payload 0–31 | 15 | 1, and every envelope header |
 | 8 | RFC 01 tile | South Halo 52–59, payload 0–51 | 0–15 | none yet |
-| 9 | Verse tile | gate 48–55, scheme 40–43, witness 36–39, remainders 20–29, 10–19, 0–9; other bits 0 | 5 | none yet |
-| 10 | Owl codex packet | scaler (FP16) 44–59, freq 39–43, spin 36–38, amp 33–35, parity 32, W X Y Z (FP8) 24–31, 16–23, 8–15, 0–7 | 0–15 | none yet |
+| 9 | Verse tile | gate 48–55, scheme 40–43, witness 36–39, remainders 20–29, 10–19, 0–9; other bits 0 | 5 | 12 |
+| 10 | Owl codex packet | scaler (FP16) 44–59, freq 39–43, spin 36–38, amp 33–35, parity 32, W X Y Z (FP8) 24–31, 16–23, 8–15, 0–7 | 0–15 | 13 |
 | 11 | Style word | parity 59, spin 56–58, core 24–55, style 19–23, on 18, amount 8–17, freq 3–7, amp 0–2 | 0–14 | 10 |
-| 12 | Style link | parity 59, zero 56–58, from 40–55, to 24–39, style 19–23, on 18, amount 8–17, back 0–7 | 15 | 10 |
+| 12 | Style link | parity 59, zero 56–58, from 40–55, to 24–39, style 19–23, on 18, amount 8–17, back 0–7 | 15 | 10, 11 |
 
 Layout 13, the legacy Einstein tile (Form at bits 40–43, Kind 8), is for reference only and is never written.
 
@@ -46,7 +46,8 @@ Layout 13, the legacy Einstein tile (Form at bits 40–43, Kind 8), is for refer
 
 - Always name the layout you are using, by number and name. If the Kind is unknown, say that the layout is unknown.
 - New data does not get a new layout. It takes the default whose fields fit and a new Kind number.
-- Do not invent a Kind number for layouts 8, 9 or 10.
+- Do not invent a Kind number for layout 8. It has none, because its 52 open bits are not settled.
+- A Kind of 513 to 1022 is a sealed frame: subtract 512 to get the Kind of its words.
 - TTP Mode A means the receiver computes `f = f_coarse + f_delta`. The guide's calculator shows the idea with JavaScript numbers and does not encode real FP8 or FP16 values, so make no bit-exactness claims from it.
 - Sources:
   - Default layouts: <https://github.com/BioChainAI/SHD-CCP/blob/main/SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md>
