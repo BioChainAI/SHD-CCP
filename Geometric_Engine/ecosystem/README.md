@@ -74,13 +74,13 @@ All of these repositories are in the BioChainAI organization.
 | Repository | What it holds | Licence |
 | :--- | :--- | :--- |
 | [SHD-CCP](https://github.com/BioChainAI/SHD-CCP) (this repository) | the staged Layers 0–2 above, the Kernel Ontology, the landing site and the manual | MIT, (c) Schism-Labs-AI |
-| [SHD-CCP-core](https://github.com/BioChainAI/SHD-CCP-core) | RFC 07 and the contract vectors of the `shdccp/2` biochain stream; the `SHDCCP-EINSTEIN-1` tile specification and its codecs | RFC 07 text and `contract_vectors/`: CC0-1.0, except a fragment of `contract_vectors/schema.json` copied from SHD-CCP, which stays MIT (SHD-CCP-core `NOTICE`); the rest GPL-3.0 |
+| [SHD-CCP-core](https://github.com/BioChainAI/SHD-CCP-core) | RFC 07 and the contract vectors of the `shdccp/2` biochain stream; the `SHDCCP-EINSTEIN-2` tile specification (layout 1 of the [twelve default kernel layouts](../../SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md)) and its codecs, with the legacy `SHDCCP-EINSTEIN-1` kept for reference | RFC 07 text and `contract_vectors/`: CC0-1.0, except a fragment of `contract_vectors/schema.json` copied from SHD-CCP, which stays MIT (SHD-CCP-core `NOTICE`); the rest GPL-3.0 |
 | [Owl-Academy](https://github.com/BioChainAI/Owl-Academy) | the course site, and the reference implementation of the `shdccp/2` stream (`scripts/biomesh.js`) | MIT, (c) Ebayednoob |
 | [BioChain-AI](https://github.com/BioChainAI/BioChain-AI) | the BioChain application: identity, attestation (ATTEST/1) and its Firestore rules | MIT, (c) Schism-Labs-AI |
 | [Ebayednoob](https://github.com/BioChainAI/Ebayednoob) | personal site and research hub, including the Hyperbolic Lexicon, which checks RFC 07's vectors independently | GPL-3.0 |
 | [Geometric-Labs](https://github.com/BioChainAI/Geometric-Labs) | an exact-arithmetic Python reference engine and verification lab, and the integration workspace for SHD-CCP-core, Kernel-Registry, CubiLoom, Manifold-Projection, FractalOS-runtime, PolyShard-Agent and Polycentric-Orchestrator | Apache-2.0 |
 
-A `shdccp/2` crystal packet and an RFC 01 tile are both 64-bit words, but neither can be decoded as the other: [RFC 07 section 14](https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md#14-identifiers-that-cannot-be-read-as-one-another-non-normative) compares them with SHD-CCP-core's `SHDCCP-EINSTEIN-1` tile.
+A `shdccp/2` crystal packet and an RFC 01 tile are both 64-bit words, but neither can be decoded as the other: [RFC 07 section 14](https://github.com/BioChainAI/SHD-CCP-core/blob/main/rfcs/07_shdccp2_contract.md#14-identifiers-that-cannot-be-read-as-one-another-non-normative) compares them with SHD-CCP-core's Einstein tile. They are layouts 2 and 8 of the [twelve defaults](../../SHD-CCP_Kernel_Ontology/00_Ontology_Core/default_layouts.md), and the Einstein tile is layout 1.
 
 ## Decisions
 
@@ -93,6 +93,6 @@ Decided (2026-11-07):
 Open:
 
 - [ ] Rename for `Schism-Labs` (no repo is scaffolded for it until a name is chosen)
-- [ ] Canonical Einstein Tile layout: Gate Byte and per-Form fields (RFC 01). The tile suite stays `draft` until this is settled. The decision starts from SHD-CCP-core's `SHDCCP-EINSTEIN-1` layout, which follows §6.1, Table 4 of the Fifteen Lemmas monograph.
+- [ ] Canonical Einstein Tile layout: Gate Byte and per-Form fields (RFC 01). The tile suite stays `draft` until this is settled. The bit positions are settled: the RFC 01 tile is layout 8 and SHD-CCP-core's `SHDCCP-EINSTEIN-2` is layout 1 of the twelve defaults, both with the Form ID at bits 60–63. What each Form puts in the other fields is still open.
 - [ ] Build tool for `biochain`
 - [ ] Copyright holder of each staged folder's `LICENSE` once it is split into its own repository. Until then the staged folders are part of this repository and carry its licence, MIT, (c) Schism-Labs-AI.
